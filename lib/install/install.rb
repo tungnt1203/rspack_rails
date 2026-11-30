@@ -5,6 +5,7 @@ require "rspack_rails/installer"
 extend RspackRails::Installer
 
 pm = RspackRails::PackageManager.detect(Rails.root)
+ensure_package_manager! pm
 
 # Rspack writes to public/rspack, which Rails serves under /rspack/.
 # Nothing in it is committed or shipped in a Docker build context.

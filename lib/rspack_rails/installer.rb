@@ -28,6 +28,16 @@ module RspackRails
       App.new(destination_root)
     end
 
+    # Stops before any file is edited when the package manager is not installed,
+    # instead of failing half way at the dependency step.
+    def ensure_package_manager!(package_manager)
+      return if package_manager.available?
+
+      say "#{package_manager.name} was not found on PATH (#{package_manager.detected_from}). " \
+          "Install it and run this task again. Nothing was changed.", :red
+      exit 1
+    end
+
     # Removes a gem from the Gemfile, along with the comment line describing it.
     def remove_gem(name)
       gem_line = /^[ \t]*gem[ \t]+["']#{Regexp.escape(name)}["'].*\n/

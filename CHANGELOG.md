@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- `rspack:install` and `rspack:migrate` check that the detected package manager is on `PATH` before they change anything, and stop with `yarn was not found on PATH (detected from yarn.lock)` instead of failing half way at the dependency step
+
 ## [2.1.0] - 2026-11-26
 
 - `rspack_preload_tag "application"` writes `<link rel="preload">` for an entry's scripts and stylesheets (with `nonce` and `integrity`), `rspack_favicon_tag "favicon.svg"` a `<link rel="icon">` with the right `type`, and `rspack_font_preload_tag "fonts/inter.woff2"` a font preload with `crossorigin`. The last two take files from `app/javascript/images`

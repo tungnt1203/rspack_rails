@@ -8,6 +8,7 @@ extend RspackRails::Installer
 
 migration = RspackRails::Migration.new(Rails.root)
 pm = RspackRails::PackageManager.detect(Rails.root)
+ensure_package_manager! pm
 
 case migration.source
 when :rspack
