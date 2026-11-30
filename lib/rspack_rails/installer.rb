@@ -5,6 +5,7 @@ require_relative "app"
 require_relative "containers"
 require_relative "layout_installer"
 require_relative "rspack_version"
+require_relative "webpacker"
 
 module RspackRails
   # Shared steps for the Rails application templates in lib/install. Each
@@ -36,6 +37,20 @@ module RspackRails
       say "#{package_manager.name} was not found on PATH (#{package_manager.detected_from}). " \
           "Install it and run this task again. Nothing was changed.", :red
       exit 1
+    end
+
+    # Warns, and changes nothing, when Webpacker or Shakapacker is still in the app:
+    # its packs are not built and its helpers no longer exist.
+    def warn_about_webpacker
+      webpacker = Webpacker.new(destination_root)
+      return unless webpacker.detected?
+
+      uses = webpacker.helper_uses
+      say "Found Webpacker/Shakapacker (#{webpacker.found}). rspack_rails does not read it: " \
+          "its entries in app/javascript/packs are not built.", :yellow
+      say "#{uses.size} pack helper call(s) need replacing, for example:", :yellow if uses.any?
+      uses.first(5).each { |use| say "  #{use}", :yellow }
+      say "See docs/migrating.md#from-webpacker-or-shakapacker. `bin/rails rspack:doctor` lists them all.", :yellow
     end
 
     # Removes a gem from the Gemfile, along with the comment line describing it.

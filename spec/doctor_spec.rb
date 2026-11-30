@@ -237,7 +237,9 @@ RSpec.describe RspackRails::Doctor do
     webpacker = check("Webpacker")
     expect(webpacker.status).to eq(:warn)
     expect(webpacker.detail).to include("config/webpacker.yml", "1 pack helper call(s) in 1 file(s)")
-    expect(webpacker.hint).to include("application.html.erb:1 javascript_pack_tag -> rspack_javascript_tag")
+    expect(webpacker.hint).to include(
+      a_string_including("application.html.erb:1 javascript_pack_tag -> rspack_javascript_tag")
+    )
   end
 
   it "has no Webpacker check without Webpacker" do
