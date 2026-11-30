@@ -37,6 +37,22 @@ module RspackRails
       commands.install
     end
 
+    # Whether the package manager's executable is on PATH.
+    def available?
+      extensions = ENV.fetch("PATHEXT", "").split(";").prepend("")
+      ENV.fetch("PATH", "").split(File::PATH_SEPARATOR).any? do |dir|
+        extensions.any? do |ext|
+          file = File.join(dir, "#{name}#{ext}")
+          File.file?(file) && File.executable?(file)
+        end
+      end
+    end
+
+    # Why this package manager was picked, for error messages.
+    def detected_from
+      @lockfile ? "detected from #{@lockfile}" : "no lockfile found, defaulting to npm"
+    end
+
     def frozen_install_command
       commands.frozen_install
     end
