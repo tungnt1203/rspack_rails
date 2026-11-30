@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Docs: how to add `ts-checker-rspack-plugin` for type errors in the dev server overlay, and how to capture a build trace with `RSPACK_PROFILE`
+
 ## [2.1.1] - 2026-11-30
 
 - `rspack:build` (and `rspack:dependencies`) install `devDependencies` even when the shell has `NODE_ENV=production`, as in a Docker or Kamal build. Before, npm and yarn skipped them, so `@rspack/cli` and every loader saved with `--dev` were missing and the build failed after the install step

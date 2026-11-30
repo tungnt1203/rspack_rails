@@ -153,7 +153,19 @@ npx tsc --init   # then set "noEmit": true, and "paths" if you use aliases
 "scripts": { "typecheck": "tsc --noEmit" }
 ```
 
-Set `"isolatedModules": true` in `tsconfig.json`: SWC compiles one file at a time, and this makes `tsc` report the code that needs more than that. `"paths"` aliases in `tsconfig.json` are honored by the build, so `"@/*": ["./app/javascript/*"]` makes `import "@/lib/api"` work in both TypeScript and Rspack. For type errors in the dev server overlay, add [`ts-checker-rspack-plugin`](https://github.com/rspack-contrib/ts-checker-rspack-plugin) to `plugins` under `rspack serve`.
+Set `"isolatedModules": true` in `tsconfig.json`: SWC compiles one file at a time, and this makes `tsc` report the code that needs more than that. `"paths"` aliases in `tsconfig.json` are honored by the build, so `"@/*": ["./app/javascript/*"]` makes `import "@/lib/api"` work in both TypeScript and Rspack. To get type errors in the dev server overlay as you type, add [`ts-checker-rspack-plugin`](https://github.com/rspack-contrib/ts-checker-rspack-plugin), only under `rspack serve` (builds leave checking to `typecheck`):
+
+```bash
+npm install --save-dev ts-checker-rspack-plugin
+```
+
+```js
+// rspack.config.mjs
+import { TsCheckerRspackPlugin } from "ts-checker-rspack-plugin";
+
+// in the config:
+plugins: [imagesPlugin(), manifestPlugin(), isDevServer && new TsCheckerRspackPlugin()],
+```
 
 ### Stimulus
 
