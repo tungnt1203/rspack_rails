@@ -2,23 +2,12 @@
 
 # Rails application template run by `bin/rails rspack:install`.
 require "rspack_rails/installer"
-require "rspack_rails/webpacker"
 extend RspackRails::Installer
 
 pm = RspackRails::PackageManager.detect(Rails.root)
 ensure_package_manager! pm
 
-webpacker = RspackRails::Webpacker.new(Rails.root)
-if webpacker.detected?
-  uses = webpacker.helper_uses
-  say "Found Webpacker/Shakapacker (#{(webpacker.configs + webpacker.packages).join(", ")}). " \
-      "rspack_rails does not read it: its entries in app/javascript/packs are not built.", :yellow
-  say "#{uses.size} pack helper call(s) need replacing, for example:", :yellow if uses.any?
-  uses.first(5).each do |use|
-    say "  #{use.path}:#{use.line} #{use.helper} -> #{RspackRails::Webpacker::HELPERS.fetch(use.helper)}", :yellow
-  end
-  say "See docs/migrating.md#from-webpacker-or-shakapacker. `bin/rails rspack:doctor` lists them all.", :yellow
-end
+warn_about_webpacker
 
 # Rspack writes to public/rspack, which Rails serves under /rspack/.
 # Nothing in it is committed or shipped in a Docker build context.

@@ -10,7 +10,7 @@ module RspackRails
     CONFIGS = %w[config/webpacker.yml config/shakapacker.yml].freeze
     PACKAGES = %w[@rails/webpacker shakapacker @rails/webpacker-compat].freeze
 
-    # Helper to replace it with, or nil when there is no one-to-one match.
+    # Each pack helper and the rspack_rails helper that replaces it.
     HELPERS = {
       "javascript_pack_tag" => "rspack_javascript_tag",
       "stylesheet_pack_tag" => "rspack_stylesheet_tag",
@@ -22,7 +22,16 @@ module RspackRails
     }.freeze
     HELPER_PATTERN = /\b(#{HELPERS.keys.join("|")})\b/
 
-    Use = Struct.new(:path, :line, :helper, keyword_init: true)
+    # One call to a pack helper: "app/views/layouts/application.html.erb:4 javascript_pack_tag -> rspack_javascript_tag"
+    Use = Struct.new(:path, :line, :helper, keyword_init: true) do
+      def replacement
+        HELPERS.fetch(helper)
+      end
+
+      def to_s
+        "#{path}:#{line} #{helper} -> #{replacement}"
+      end
+    end
 
     VIEW_GLOBS = %w[app/views/**/* app/helpers/**/*.rb app/components/**/*].freeze
 
@@ -53,9 +62,9 @@ module RspackRails
       end
     end
 
-    # Where the replacement for a helper lives; nil for an unknown helper.
-    def replacement(helper)
-      HELPERS[helper]
+    # "config/webpacker.yml, shakapacker": what was found, for messages.
+    def found
+      (configs + packages).join(", ")
     end
 
     private

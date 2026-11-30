@@ -55,6 +55,12 @@ RSpec.describe RspackRails::Webpacker do
                        ])
   end
 
+  it "prints a use with the helper that replaces it" do
+    write("app/views/home/index.html.erb", %(<%= asset_pack_path "images/logo.png" %>))
+    expect(webpacker.helper_uses.map(&:to_s))
+      .to eq(["app/views/home/index.html.erb:1 asset_pack_path -> rspack_asset_path"])
+  end
+
   it "maps every helper to an rspack_ one" do
     expect(described_class::HELPERS.values).to all(start_with("rspack_"))
   end

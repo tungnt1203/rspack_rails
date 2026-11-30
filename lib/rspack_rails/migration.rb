@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "app"
+require_relative "webpacker"
 
 module RspackRails
   # Detects how an app bundles JavaScript today and works out what
@@ -25,7 +26,7 @@ module RspackRails
     # :rspack, :shakapacker, :importmap, :jsbundling or :none
     def source
       @source ||= if file?("rspack.config.mjs") then :rspack
-                  elsif file?("config/shakapacker.yml") || file?("config/webpacker.yml") then :shakapacker
+                  elsif Webpacker.new(root).configs.any? then :shakapacker
                   elsif file?("config/importmap.rb") then :importmap
                   elsif jsbundling? then :jsbundling
                   else

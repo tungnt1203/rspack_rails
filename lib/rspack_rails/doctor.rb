@@ -4,6 +4,7 @@ require_relative "doctor/context"
 require_relative "doctor/package_checks"
 require_relative "doctor/build_checks"
 require_relative "doctor/layout_checks"
+require_relative "doctor/webpacker_checks"
 require_relative "doctor/process_checks"
 require_relative "doctor/dev_server_checks"
 
@@ -11,10 +12,11 @@ module RspackRails
   # Inspects a Rails app's rspack setup and reports what is missing. The checks
   # live in groups under lib/rspack_rails/doctor/, which share one Context.
   class Doctor
+    # hint is a String, or an Array of lines.
     Check = Struct.new(:status, :name, :detail, :hint)
     SYMBOLS = { ok: "✓", warn: "!", error: "✗" }.freeze
     # In report order.
-    GROUPS = [PackageChecks, BuildChecks, LayoutChecks, ProcessChecks, DevServerChecks].freeze
+    GROUPS = [PackageChecks, BuildChecks, LayoutChecks, WebpackerChecks, ProcessChecks, DevServerChecks].freeze
 
     def initialize(root, config: RspackRails.config, dev_server: RspackRails.dev_server, node_version: nil)
       @context = Context.new(root, config: config, dev_server: dev_server, node_version: node_version)
@@ -31,7 +33,7 @@ module RspackRails
     def report(io = $stdout)
       checks.each do |check|
         io.puts "#{SYMBOLS.fetch(check.status)} #{check.name}: #{check.detail}"
-        io.puts "    → #{check.hint}" if check.hint && check.status != :ok
+        Array(check.hint).each { |line| io.puts "    → #{line}" } unless check.status == :ok
       end
       io.puts
       io.puts summary

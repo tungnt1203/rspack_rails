@@ -125,4 +125,21 @@ RSpec.describe RspackRails::Installer do
       expect { described_class.run("migrate") }.to raise_error(RspackRails::Error, "rspack:install:migrate failed")
     end
   end
+
+  it "warns about Webpacker and the helpers still in the views, and changes nothing" do
+    write("config/webpacker.yml")
+    write("app/views/home/index.html.erb", %(<%= javascript_pack_tag "home" %>))
+
+    host.warn_about_webpacker
+
+    output = host.shell.stdout.string
+    expect(output).to include("Found Webpacker/Shakapacker (config/webpacker.yml)")
+    expect(output).to include("app/views/home/index.html.erb:1 javascript_pack_tag -> rspack_javascript_tag")
+    expect(@root.join("app/views/home/index.html.erb").read).to eq(%(<%= javascript_pack_tag "home" %>))
+  end
+
+  it "says nothing about Webpacker in an app without it" do
+    host.warn_about_webpacker
+    expect(host.shell.stdout.string).to eq("")
+  end
 end

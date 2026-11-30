@@ -2,7 +2,6 @@
 
 require_relative "checks"
 require_relative "../layouts"
-require_relative "../webpacker"
 
 module RspackRails
   class Doctor
@@ -10,7 +9,7 @@ module RspackRails
     # that would load them twice.
     class LayoutChecks < Checks
       def checks
-        [layout_check, stylesheet_check, webpacker_check]
+        [layout_check, stylesheet_check]
       end
 
       private
@@ -33,28 +32,6 @@ module RspackRails
         tag = Layouts.tag(layouts.first, 'rspack_javascript_tag "application"')
         Check.new(:warn, "Layout", "no layout uses rspack_javascript_tag",
                   "Add #{tag} to #{layouts.first} to get the dev server and HMR")
-      end
-
-      # Pack helpers do not exist without Webpacker or Shakapacker, so they raise at render time.
-      def webpacker_check
-        webpacker = Webpacker.new(root)
-        return unless webpacker.detected?
-
-        uses = webpacker.helper_uses
-        found = (webpacker.configs + webpacker.packages).join(", ")
-        detail = "#{found} still in the app"
-        detail += "; #{uses.size} pack helper call(s) in #{uses.map(&:path).uniq.size} file(s)" if uses.any?
-        Check.new(:warn, "Webpacker", detail, webpacker_hint(uses))
-      end
-
-      def webpacker_hint(uses)
-        lines = uses.first(5).map do |use|
-          "#{use.path}:#{use.line} #{use.helper} -> #{Webpacker::HELPERS.fetch(use.helper)}"
-        end
-        lines << "...and #{uses.size - 5} more" if uses.size > 5
-        lines << "Replace the pack helpers, then remove config/webpacker.yml and the old packages " \
-                 "(docs/migrating.md#from-webpacker-or-shakapacker)"
-        lines.join("\n    → ")
       end
 
       def stylesheet_check
