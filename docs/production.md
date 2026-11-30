@@ -11,7 +11,7 @@
 
 ## Builds
 
-`rspack:build` runs automatically before `assets:precompile`, `test:prepare`, `spec:prepare` and `db:test:prepare`. Set `RSPACK_SKIP_BUILD=1` to turn that off. It installs JavaScript dependencies first, then runs the `build` script with `NODE_ENV` set from `Rails.env`: `development` in development and test, `production` everywhere else.
+`rspack:build` runs automatically before `assets:precompile`, `test:prepare`, `spec:prepare` and `db:test:prepare`. Set `RSPACK_SKIP_BUILD=1` to turn that off. It installs JavaScript dependencies first, `devDependencies` included even when the shell has `NODE_ENV=production` (a Docker or Kamal build): Rspack and the loaders in `rspack.config.mjs` are build tools, and `npm install --save-dev` is fine for them. Then it runs the `build` script with `NODE_ENV` set from `Rails.env`: `development` in development and test, `production` everywhere else.
 
 - **Production mode.** When `RAILS_ENV` or `NODE_ENV` is `production`, the generated config minifies.
 - **Output.** Builds write to `public/rspack`, every file named with a fingerprint (`application-1a2b3c4d.js`, chunks, images and fonts too), and Rails serves them under `/rspack/` with `Cache-Control: public, max-age=31536000, immutable`. No asset pipeline is involved, so `app/assets` keeps whatever Propshaft or Sprockets does with it. With a web server in front that serves `public/` itself, give `/rspack/` the same header there.
