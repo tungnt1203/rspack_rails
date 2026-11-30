@@ -13,7 +13,7 @@ bin/dev
 
 When it finishes, it lists any remaining lines that mention importmap or jsbundling, so you can check them by hand.
 
-Shakapacker and Webpacker apps are not supported.
+Shakapacker and Webpacker apps are not migrated automatically: `rspack:migrate` stops on them. [From Webpacker or Shakapacker](#from-webpacker-or-shakapacker) lists what to change by hand.
 
 ## From importmap-rails
 
@@ -29,6 +29,28 @@ For esbuild, webpack and rollup setups.
 - The `jsbundling-rails` gem, the old bundler package and its config file are removed. `Procfile.dev` runs the Rspack dev server.
 - `javascript_include_tag "application"` becomes `rspack_javascript_tag`.
 - Extra entry files in the root of `app/javascript/` are listed so you can move them to `app/javascript/entrypoints/`.
+
+## From Webpacker or Shakapacker
+
+rspack_rails does not read `config/webpacker.yml` or `config/shakapacker.yml`, and `rspack:install` does not move anything. It warns when it finds either file, or `@rails/webpacker` or `shakapacker` in `package.json`, and lists the pack helpers still in your views. `bin/rails rspack:doctor` reports the same list.
+
+Entries are the one thing you have to port yourself. The generated `rspack.config.mjs` builds `app/javascript/application.*` and the files in `app/javascript/entrypoints/`, not `app/javascript/packs/`. Move each pack into `entrypoints/` (the file name is the entry name), or add the entries to `rspack.config.mjs`.
+
+Replace the helpers:
+
+| Webpacker / Shakapacker | rspack_rails |
+|---|---|
+| `javascript_pack_tag "x"` | `rspack_javascript_tag "x"` |
+| `stylesheet_pack_tag "x"` | `rspack_stylesheet_tag "x"` |
+| `asset_pack_path "images/x.png"` | `rspack_asset_path "x.png"` |
+| `image_pack_tag "images/x.png"` | `rspack_image_tag "x.png"` |
+| `favicon_pack_tag "x.svg"` | `rspack_favicon_tag "x.svg"` |
+
+The `*_pack_path` and `*_pack_tag` helpers for assets take the path with the `images/` prefix, the `rspack_*` ones do not: they look in `app/javascript/images` themselves, so `rspack_asset_path "images/x.png"` looks for `app/javascript/images/images/x.png` and raises `MissingAsset`.
+
+Webpacker resolved `import "../src/app"` to `app.scss` as well as `app.js`. Rspack does not. Add the extension to `resolve.extensions` in `rspack.config.mjs`, and a Sass loader if the app imports `.scss` from JavaScript ([Adding tools](guide.md#adding-tools)).
+
+When nothing calls a pack helper any more, remove `config/webpacker.yml`, `config/webpack/`, and the `@rails/webpacker` or `shakapacker` packages and gems.
 
 ## Sass and Tailwind CSS
 

@@ -230,4 +230,17 @@ RSpec.describe RspackRails::Doctor do
     doctor.report(io)
     expect(io.string).to include("✗ rspack.config.mjs: missing\n    → Run `bin/rails rspack:install`")
   end
+
+  it "warns about leftover Webpacker helpers and where they are" do
+    write("config/webpacker.yml")
+    write("app/views/layouts/application.html.erb", %(<%= javascript_pack_tag "application" %>\n))
+    webpacker = check("Webpacker")
+    expect(webpacker.status).to eq(:warn)
+    expect(webpacker.detail).to include("config/webpacker.yml", "1 pack helper call(s) in 1 file(s)")
+    expect(webpacker.hint).to include("application.html.erb:1 javascript_pack_tag -> rspack_javascript_tag")
+  end
+
+  it "has no Webpacker check without Webpacker" do
+    expect(check("Webpacker")).to be_nil
+  end
 end
