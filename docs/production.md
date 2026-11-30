@@ -110,7 +110,7 @@ What it checks, and how serious a failure is:
 | Config | `rspack.config.mjs` exists and writes the manifest the view helpers read; `package.json` has `build` and `dev` scripts; at least one entry point exists | error (a missing `dev` script: warning) |
 | Build | `public/rspack` has a build of every entry; `public/rspack` is in `.gitignore` | warning |
 | Dev server | Running at `RSPACK_DEV_SERVER_HOST:PORT` (skipped where it is disabled) | warning |
-| Views | A layout uses `rspack_javascript_tag`, none still includes `javascript_importmap_tags`, and the application entry's CSS is linked with `rspack_stylesheet_tag` | warning |
+| Views | A layout uses `rspack_javascript_tag`, none still includes `javascript_importmap_tags`, and the application entry's CSS is linked with `rspack_stylesheet_tag`; with Webpacker or Shakapacker still in the app, it lists the `*_pack_tag` and `*_pack_path` calls left in the views | warning |
 | Processes | `bin/dev` exists, starts `Procfile.dev` and is executable; `Procfile.dev` runs the dev server | warning |
 | Docker | With a `Dockerfile`: it installs Node.js and node modules, and the lockfile its frozen install needs is committed | error for the Dockerfile, warning for the lockfile |
 | Dev container | With `.devcontainer/devcontainer.json`: Node.js and the dev server port are set up | warning |
