@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- `rspack:build` (and `rspack:dependencies`) install `devDependencies` even when the shell has `NODE_ENV=production`, as in a Docker or Kamal build. Before, npm and yarn skipped them, so `@rspack/cli` and every loader saved with `--dev` were missing and the build failed after the install step
+
 - `rspack:install` and `rspack:doctor` warn when Webpacker or Shakapacker is still in the app (`config/webpacker.yml`, `config/shakapacker.yml`, or the package in `package.json`) and list the `javascript_pack_tag`, `stylesheet_pack_tag`, `asset_pack_path`, `image_pack_tag` and `favicon_pack_tag` calls left in the views. Docs: a "From Webpacker or Shakapacker" section in the migration guide with the helper mapping
 
 - `rspack:install` and `rspack:migrate` check that the detected package manager is on `PATH` before they change anything, and stop with `yarn was not found on PATH (detected from yarn.lock)` instead of failing half way at the dependency step

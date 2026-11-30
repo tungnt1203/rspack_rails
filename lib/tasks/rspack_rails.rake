@@ -31,7 +31,7 @@ namespace :rspack do
 
   desc "Install JavaScript dependencies"
   task :dependencies do
-    RspackRails::RakeTasks.run!(RspackRails::PackageManager.detect(Rails.root).install_command)
+    RspackRails::RakeTasks.install_dependencies!(RspackRails::PackageManager.detect(Rails.root))
   end
 
   desc "Build JavaScript bundles with rspack"
