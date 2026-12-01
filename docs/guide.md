@@ -142,20 +142,21 @@ worker.postMessage({ rows })
 
 ### Presets
 
-`rspack:install` can set up Hotwire and TypeScript for you, with the steps of the [Stimulus](#stimulus), [Turbo](#turbo) and [TypeScript](#typescript) sections below:
+`rspack:install` can set up Hotwire, TypeScript and Tailwind CSS for you, with the steps of the [Stimulus](#stimulus), [Turbo](#turbo), [TypeScript](#typescript) and [Tailwind CSS](#tailwind-css) sections below:
 
 ```bash
 bin/rails "rspack:install[hotwire]"
-bin/rails "rspack:install[hotwire,typescript]"
-RSPACK_PRESET=hotwire rails new myapp --skip-javascript -m template.rb   # also with rspack:install and rspack:migrate
+bin/rails "rspack:install[hotwire,typescript,tailwind]"
+RSPACK_PRESET=hotwire,tailwind rails new myapp --skip-javascript -m template.rb   # also with rspack:install and rspack:migrate
 ```
 
 | Preset | What it adds |
 |---|---|
 | `hotwire` | `@hotwired/turbo-rails` and `@hotwired/stimulus`, the `turbo-rails` gem when the Gemfile lacks it, an `application.js` that imports Turbo and `./controllers`, and `controllers/` with `application.js`, the `index.js` of the Stimulus section and a `hello_controller.js` |
 | `typescript` | `typescript`, a `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script and `application.ts`; with `hotwire`, the Stimulus files are `.ts` too (`index.js` stays JavaScript) |
+| `tailwind` | `tailwindcss` and `@tailwindcss/webpack`, the loader in the CSS rule of `rspack.config.mjs`, and `app/javascript/application.css` (with the `@source not` lines for a Docker build) imported from the entry |
 
-A preset only adds: an existing `application.*` entry point, controller, `tsconfig.json` or `typecheck` script is kept. A default `rails new` (importmap, Turbo and Stimulus) does not need `hotwire`: `rspack:migrate` moves its pins to npm.
+A preset only adds: an existing `application.*` entry point, controller, stylesheet, `tsconfig.json` or `typecheck` script is kept (import `./application.css` into your own entry by hand). A `rspack.config.mjs` you have edited past recognition is left alone, with a note to add the loader as the [Tailwind CSS](#tailwind-css) section shows. A default `rails new` (importmap, Turbo and Stimulus) does not need `hotwire`: `rspack:migrate` moves its pins to npm.
 
 ### TypeScript
 

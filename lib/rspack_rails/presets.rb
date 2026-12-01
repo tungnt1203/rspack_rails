@@ -7,9 +7,14 @@ module RspackRails
   # RSPACK_PRESET=hotwire,typescript): the packages, files and package.json scripts that
   # the guide (docs/guide.md) describes by hand. They only add; nothing is removed.
   module Presets
-    NAMES = %w[typescript hotwire].freeze
+    NAMES = %w[typescript hotwire tailwind].freeze
     TEMPLATES = File.expand_path("../install", __dir__)
     HOTWIRE_PACKAGES = %w[@hotwired/turbo-rails @hotwired/stimulus].freeze
+    TAILWIND_PACKAGES = %w[tailwindcss @tailwindcss/webpack].freeze
+    # The CSS rule of the generated rspack.config.mjs, and the loader Tailwind CSS needs in it.
+    CSS_RULE = "        test: /\\.css$/,\n        type: \"css/auto\",\n"
+    TAILWIND_LOADER = "        use: [{ loader: \"@tailwindcss/webpack\", options: { base: root } }],\n"
+    CSS_ENTRY = "app/javascript/application.css"
 
     TSCONFIG = {
       "compilerOptions" => {
@@ -37,7 +42,7 @@ module RspackRails
     def packages(presets)
       {
         dependencies: presets.include?("hotwire") ? HOTWIRE_PACKAGES : [],
-        dev: presets.include?("typescript") ? %w[typescript] : []
+        dev: [*("typescript" if presets.include?("typescript")), *(TAILWIND_PACKAGES if presets.include?("tailwind"))]
       }
     end
 
@@ -46,10 +51,18 @@ module RspackRails
       typescript = presets.include?("typescript")
       extension = typescript ? "ts" : "js"
       files = presets.include?("hotwire") ? hotwire_files(extension) : {}
-      return files unless typescript
+      files["app/javascript/application.ts"] ||= template("presets/typescript/application.ts") if typescript
+      files["tsconfig.json"] = "#{JSON.pretty_generate(TSCONFIG)}\n" if typescript
+      add_tailwind_files(files) if presets.include?("tailwind")
+      files
+    end
 
-      files["app/javascript/application.ts"] ||= template("presets/typescript/application.ts")
-      files.merge("tsconfig.json" => "#{JSON.pretty_generate(TSCONFIG)}\n")
+    # The stylesheet, imported from the entry (a JavaScript one when no other preset wrote it).
+    def add_tailwind_files(files)
+      entry = files.keys.find { |path| path.match?(%r{\Aapp/javascript/application\.(js|ts)\z}) }
+      entry ||= "app/javascript/application.js"
+      files[entry] = "#{files.fetch(entry) { template("application.js") }.chomp}\nimport \"./application.css\"\n"
+      files[CSS_ENTRY] = template("presets/tailwind/application.css")
     end
 
     # Turbo and Stimulus: the entry, the Stimulus application, the index that registers
@@ -80,6 +93,15 @@ module RspackRails
       return if gemfile.to_s.match?(/^\s*gem\s+["']turbo-rails["']/)
 
       "bundle add turbo-rails"
+    end
+
+    # rspack.config.mjs with the Tailwind CSS loader in its CSS rule, or nil when the file no
+    # longer has the rule the generated config has (it is yours to edit): add the loader by hand.
+    def tailwind_config(content)
+      return content if content.include?("@tailwindcss/webpack")
+      return unless content.include?(CSS_RULE)
+
+      content.sub(CSS_RULE) { |rule| "#{rule}#{TAILWIND_LOADER}" }
     end
   end
 end

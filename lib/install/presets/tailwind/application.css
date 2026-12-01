@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Tailwind skips what .gitignore lists, but a Docker build has no .gitignore:
+   leave out what Rails and rspack write to, or the image's CSS grows unused classes. */
+@source not "../../tmp";
+@source not "../../log";
+@source not "../../storage";
+@source not "../../public/rspack";

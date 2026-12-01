@@ -79,6 +79,15 @@ RSpec.describe RspackRails::Installer do
       expect(@root.join("app/javascript/controllers/hello_controller.js").read).to eq("mine")
     end
 
+    it "adds the Tailwind CSS loader to the config and tells to import the stylesheet into an existing entry" do
+      write("rspack.config.mjs", File.read(File.expand_path("../lib/install/rspack.config.mjs", __dir__)))
+      write("app/javascript/application.js", "mine")
+      host.apply_presets(%w[tailwind])
+      expect(@root.join("rspack.config.mjs").read).to include("@tailwindcss/webpack")
+      expect(@root.join("app/javascript/application.js").read).to eq("mine")
+      expect(@root.join("app/javascript/application.css").read).to include("@import")
+    end
+
     it "keeps an existing tsconfig.json" do
       write("tsconfig.json", "{}")
       host.apply_presets(%w[typescript])
