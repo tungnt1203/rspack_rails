@@ -196,7 +196,8 @@ echo "chrome 70" > .browserslistrc
 NODE_ENV=production node_modules/.bin/rspack build > /dev/null
 grep -q '??' "$(built admin js)" && { echo ".browserslistrc not applied"; exit 1; }
 rm .browserslistrc
-bin/rails rspack:build
+# The raw build above bypassed the fingerprint: rebuild even though the inputs match the stored ones.
+RSPACK_FORCE_BUILD=1 bin/rails rspack:build
 
 step "rspack serve (lazy compilation goes through Rails)"
 node_modules/.bin/rspack serve > tmp/rspack-serve.log 2>&1 & # not npx: $! must be rspack itself

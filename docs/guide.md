@@ -140,6 +140,17 @@ worker.postMessage({ rows })
 
 `rspack.config.mjs` is yours, so each tool is a package and a few lines in it. [rspack.rs](https://rspack.rs) documents each in full. [Recipes](recipes.md) has more: environment values, aliases, Less, PostCSS, Vue, Svelte, Preact, jQuery globals and plugins.
 
+### Presets
+
+`rspack:install` can set up TypeScript for you, with the steps of the [TypeScript](#typescript) section below:
+
+```bash
+bin/rails "rspack:install[typescript]"
+RSPACK_PRESET=typescript rails new myapp -m template.rb   # also with rspack:install and rspack:migrate
+```
+
+It adds `typescript`, a `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script and `app/javascript/application.ts`. A preset only adds: an existing `application.*` entry point, `tsconfig.json` or `typecheck` script is kept.
+
 ### TypeScript
 
 `.ts` and `.tsx` files compile out of the box with Rspack's built-in SWC loader. SWC strips types without checking them, so add a check to your scripts:

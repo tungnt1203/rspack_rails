@@ -8,6 +8,9 @@ module RspackRails
     # Where rspack runs outside `rspack build`: bin/dev, Docker deploys and
     # dev containers.
     class ProcessChecks < Checks
+      BIN_DEV_TEMPLATE = File.expand_path("../../install/dev", __dir__)
+      DEFAULT_PROCFILE = "web: env RUBY_DEBUG_OPEN=true bin/rails server\n"
+
       def checks
         [bin_dev_check, procfile_check, dockerfile_check, lockfile_check, devcontainer_check]
       end
@@ -17,15 +20,38 @@ module RspackRails
       # bin/dev starts Rails and the dev server together, from Procfile.dev.
       def bin_dev_check
         script = read("bin/dev")
-        return Check.new(:warn, "bin/dev", "missing", "Run `bin/rails rspack:install`") unless script
+        write_script = -> { write_bin_dev }
+        return Check.new(:warn, "bin/dev", "missing", "Run `bin/rails rspack:install`", write_script) unless script
 
         unless script.include?("Procfile.dev")
           return Check.new(:warn, "bin/dev", "does not start Procfile.dev, so the dev server is not started",
-                           "Run `bin/rails rspack:install`")
+                           "Run `bin/rails rspack:install`", write_script)
         end
         return Check.new(:ok, "bin/dev", "starts Procfile.dev") if executable?("bin/dev")
 
-        Check.new(:warn, "bin/dev", "is not executable", "Run `chmod +x bin/dev`")
+        Check.new(:warn, "bin/dev", "is not executable", "Run `chmod +x bin/dev`",
+                  -> { app.path("bin/dev").chmod(0o755) })
+      end
+
+      def write_bin_dev
+        path = app.path("bin/dev")
+        path.dirname.mkpath
+        path.write(File.read(BIN_DEV_TEMPLATE))
+        path.chmod(0o755)
+      end
+
+      # Sets the js process of Procfile.dev, creating the file when there is none.
+      def write_js_process
+        js_process = "js: #{package_manager.run_command("dev")}\n"
+        content = read("Procfile.dev")
+        updated = if content.nil?
+                    "#{DEFAULT_PROCFILE}#{js_process}"
+                  elsif content.match?(/^js:/)
+                    content.sub(/^js:.*\n?/, js_process)
+                  else
+                    "#{content.chomp}\n#{js_process}"
+                  end
+        app.path("Procfile.dev").write(updated)
       end
 
       # A Docker build installs node modules from the lockfile, frozen.
@@ -46,9 +72,9 @@ module RspackRails
           Check.new(:ok, "Procfile.dev", "runs the dev server")
         elsif procfile&.match?(/^js:/)
           Check.new(:warn, "Procfile.dev", "js process does not run `dev`",
-                    "Use `js: #{package_manager.run_command("dev")}` for HMR")
+                    "Use `js: #{package_manager.run_command("dev")}` for HMR", -> { write_js_process })
         else
-          Check.new(:warn, "Procfile.dev", "no js process", "Run `bin/rails rspack:install`")
+          Check.new(:warn, "Procfile.dev", "no js process", "Run `bin/rails rspack:install`", -> { write_js_process })
         end
       end
 

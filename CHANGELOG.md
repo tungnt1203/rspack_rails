@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
+- `bin/rails "rspack:install[typescript]"` (or `RSPACK_PRESET=typescript`, which also works with `template.rb` and `rspack:migrate`) sets up TypeScript: `typescript`, a `tsconfig.json`, a `typecheck` script and `application.ts`. A preset only adds: an existing entry point, `tsconfig.json` or script is kept
+
+- `bin/rails rspack:doctor:fix` repairs what the doctor finds and a file can fix: a missing, non-executable or `Procfile.dev`-less `bin/dev`, and a missing or wrong `js` process in `Procfile.dev`. It then reports as `rspack:doctor` does
+
+- `rspack:build` skips the build when nothing it reads changed since the last one (`app/javascript`, views, helpers, components, `rspack.config.mjs`, `package.json`, the lockfile, `RAILS_ENV`, `NODE_ENV`), so `bin/rails test` and a repeated `assets:precompile` stop rebuilding. `RSPACK_FORCE_BUILD=1` builds anyway, for example after changing an environment variable the config reads
+
 - Docs: how to add `ts-checker-rspack-plugin` for type errors in the dev server overlay, and how to capture a build trace with `RSPACK_PROFILE`
 
 ## [2.1.1] - 2026-11-30
