@@ -9,10 +9,25 @@ module RspackRails
     # that would load them twice.
     class LayoutChecks < Checks
       def checks
-        [layout_check, stylesheet_check]
+        [importmap_check, layout_check, stylesheet_check]
       end
 
       private
+
+      # What is left of importmap after a hand-made move to Rspack: its config, or the Stimulus
+      # index that loads controllers through importmap's @hotwired/stimulus-loading.
+      def importmap_check
+        leftovers = []
+        leftovers << "config/importmap.rb is still there" if exist?("config/importmap.rb")
+        if read("app/javascript/controllers/index.js").to_s.include?("@hotwired/stimulus-loading")
+          leftovers << "controllers/index.js imports @hotwired/stimulus-loading, which only importmap serves"
+        end
+        return if leftovers.empty?
+
+        Check.new(:warn, "Importmap", leftovers.join("; "),
+                  ["Run `bin/rails rspack:migrate` (commit first), or finish the move by hand: docs/migrating.md",
+                   "The build fails on bare imports that only importmap resolves"])
+      end
 
       def layout_check
         return Check.new(:warn, "Layout", "no layout found in #{Layouts::DIR}") if layouts.empty?

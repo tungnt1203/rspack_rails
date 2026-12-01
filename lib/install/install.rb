@@ -4,6 +4,7 @@
 require "rspack_rails/installer"
 extend RspackRails::Installer
 
+ensure_not_importmap!
 pm = RspackRails::PackageManager.detect(Rails.root)
 ensure_package_manager! pm
 presets = requested_presets

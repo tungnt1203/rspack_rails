@@ -11,6 +11,8 @@ git diff                         # review what changed
 bin/dev
 ```
 
+`rspack:install` does not do this: on an app that uses importmap-rails or jsbundling-rails it stops before changing anything and asks you to run `rspack:migrate`, since the app's imports would not build.
+
 When it finishes, it lists any remaining lines that mention importmap or jsbundling, so you can check them by hand.
 
 Shakapacker and Webpacker apps are not migrated automatically: `rspack:migrate` stops on them. [From Webpacker or Shakapacker](#from-webpacker-or-shakapacker) lists what to change by hand.
