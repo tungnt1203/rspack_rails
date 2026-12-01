@@ -70,6 +70,12 @@ namespace :rspack do
     fingerprint.store!(digest)
   end
 
+  desc "Build for production with Rsdoctor and write a bundle report to tmp/rsdoctor"
+  task :analyze do
+    report = RspackRails::RakeTasks.analyze!(RspackRails::PackageManager.detect(Rails.root))
+    puts "Rsdoctor report: #{report}"
+  end
+
   desc "Remove the build output in public/rspack"
   task :clobber do
     FileUtils.rm_rf(Rails.root.join(RspackRails::Manifest::OUTPUT_DIR))

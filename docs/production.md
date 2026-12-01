@@ -64,21 +64,27 @@ The same goes for a dev server behind a TLS proxy. Only the websocket uses this 
 
 ## Bundle analysis
 
-Add [Rsdoctor](https://rsdoctor.rs) to see bundle and module sizes, duplicate packages and build timings:
+[Rsdoctor](https://rsdoctor.rs) shows bundle and module sizes, duplicate packages and build timings:
 
 ```bash
-npm install --save-dev @rsdoctor/rspack-plugin
+bin/rails rspack:analyze
 ```
+
+It builds for production with Rsdoctor on and writes a report you open in a browser, `tmp/rsdoctor/rsdoctor-report.html`, with no server left running. It installs `@rsdoctor/rspack-plugin` as a development dependency when the app lacks it. The next `rspack:build` builds again, since the analyzed build replaced `public/rspack`.
+
+A config written by `rspack:install` 2.4 or later loads Rsdoctor when `RSDOCTOR=true`. For an older one, add the same to `rspack.config.mjs`:
 
 ```js
-// rspack.config.mjs
-import { RsdoctorRspackPlugin } from "@rsdoctor/rspack-plugin";
+const rsdoctor = process.env.RSDOCTOR === "true" ? await import("@rsdoctor/rspack-plugin") : null;
 
 // in plugins
-process.env.RSDOCTOR === "true" && new RsdoctorRspackPlugin(),
+rsdoctor && new rsdoctor.RsdoctorRspackPlugin({
+  disableClientServer: true,
+  output: { reportDir: path.resolve(root, "tmp/rsdoctor"), mode: "brief", options: { type: ["html"] } },
+}),
 ```
 
-Then run `RSDOCTOR=true bin/rails rspack:build`.
+(`plugins: [...].filter(Boolean)` drops the `false` when it is off.)
 
 Builds do not print Rspack's size hints, which flag every entry over 244 KiB (an app with React and Turbo starts above it). To have a build warn or fail over a budget of your own, change `performance` in `rspack.config.mjs`:
 
