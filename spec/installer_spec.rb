@@ -71,6 +71,14 @@ RSpec.describe RspackRails::Installer do
       expect(@root.join("app/javascript/application.ts")).not_to exist
     end
 
+    it "writes the Hotwire entry and controllers, keeping controllers the app has" do
+      write("app/javascript/controllers/hello_controller.js", "mine")
+      host.apply_presets(%w[hotwire])
+      expect(@root.join("app/javascript/application.js").read).to include("turbo-rails")
+      expect(@root.join("app/javascript/controllers/index.js")).to exist
+      expect(@root.join("app/javascript/controllers/hello_controller.js").read).to eq("mine")
+    end
+
     it "keeps an existing tsconfig.json" do
       write("tsconfig.json", "{}")
       host.apply_presets(%w[typescript])
@@ -79,10 +87,19 @@ RSpec.describe RspackRails::Installer do
   end
 
   describe "#preset_commands" do
-    it "builds one add command for the development packages" do
-      pm = RspackRails::PackageManager.new(@root)
+    let(:pm) { RspackRails::PackageManager.new(@root) }
+
+    it "builds the add commands for the presets" do
       expect(host.preset_commands(%w[typescript], pm)).to eq(["npm install --save-dev typescript"])
+      expect(host.preset_commands(%w[hotwire typescript], pm, gemfile: ""))
+        .to eq(["npm install @hotwired/turbo-rails @hotwired/stimulus", "npm install --save-dev typescript",
+                "bundle add turbo-rails"])
       expect(host.preset_commands([], pm)).to eq([])
+    end
+
+    it "reads the Gemfile of the app" do
+      write("Gemfile", %(gem "turbo-rails"\n))
+      expect(host.preset_commands(%w[hotwire], pm)).to eq(["npm install @hotwired/turbo-rails @hotwired/stimulus"])
     end
   end
 
