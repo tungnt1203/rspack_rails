@@ -1,12 +1,16 @@
 # frozen_string_literal: true
 
 require "rspack_rails/installer"
+require "rspack_rails/presets"
 require "rspack_rails/rake_tasks"
 require "rspack_rails/build_fingerprint"
 
 namespace :rspack do
-  desc "Set up rspack in this Rails app"
-  task :install do
+  desc "Set up rspack in this Rails app (presets: rspack:install[react,typescript])"
+  task :install, [:preset] do |_task, args|
+    presets = [args[:preset], *args.extras].compact
+    ENV["RSPACK_PRESET"] = presets.join(",") unless presets.empty?
+    RspackRails::Presets.parse(ENV.fetch("RSPACK_PRESET", "")) # fail on a typo before anything is written
     RspackRails::Installer.run("install", task: "rspack:install")
   end
 

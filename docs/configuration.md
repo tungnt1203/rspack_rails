@@ -40,6 +40,7 @@ plugins: [new rspack.DefinePlugin({ __SENTRY_ENABLED__: isProduction }), imagesP
 | `NODE_VERSION` | the local `node --version` | Node.js version `rspack:install` writes into the `Dockerfile` |
 | `RSPACK_SKIP_BUILD` | | Any value stops `rspack:build` from running before `assets:precompile` and test tasks |
 | `RSPACK_FORCE_BUILD` | | Any value makes `rspack:build` build even when nothing changed since the last build |
+| `RSPACK_PRESET` | | `react`, `typescript` or both, comma separated: what `rspack:install` sets up besides Rspack ([Presets](guide.md#presets)) |
 | `RSPACK_FORCE` | | `1` lets `rspack:migrate` run on a dirty git tree |
 
 ## Ruby configuration
@@ -61,7 +62,7 @@ Deprecations go through `Rails.application.deprecators`, so `config.active_suppo
 
 | Task | What it does |
 |---|---|
-| `bin/rails rspack:install` | Sets up Rspack: config, entry, scripts, layout tags, `Procfile.dev` |
+| `bin/rails rspack:install` | Sets up Rspack: config, entry, scripts, layout tags, `Procfile.dev`. `rspack:install[react,typescript]` adds [presets](guide.md#presets) |
 | `bin/rails rspack:migrate` | Moves an importmap or jsbundling app to Rspack |
 | `bin/rails rspack:build` | Installs JavaScript dependencies, then runs `build`; skipped when `app/javascript`, the views, the config, `package.json` and the lockfile are unchanged since the last build |
 | `bin/rails rspack:clobber` | Removes `public/rspack` (also runs with `assets:clobber`) |

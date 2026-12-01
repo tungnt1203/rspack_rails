@@ -6,6 +6,7 @@ extend RspackRails::Installer
 
 pm = RspackRails::PackageManager.detect(Rails.root)
 ensure_package_manager! pm
+presets = requested_presets
 
 warn_about_webpacker
 
@@ -20,7 +21,7 @@ end
 
 say "Creating rspack entry point"
 # An existing application.ts (or .jsx, .tsx) is the entry; a new .js would shadow it.
-unless RspackRails::Entrypoints.main_entry(Rails.root)
+if presets.empty? && !RspackRails::Entrypoints.main_entry(Rails.root)
   copy_file "#{__dir__}/application.js", "app/javascript/application.js"
 end
 copy_file "#{__dir__}/rspack.config.mjs", "rspack.config.mjs"
@@ -35,6 +36,8 @@ update_package_json do |package|
   # import "#/lib/utils" for app/javascript/lib/utils (Node.js subpath imports, which rspack resolves).
   (package["imports"] ||= {})["#/*"] ||= "./app/javascript/*"
 end
+
+apply_presets presets
 
 js_tag = %(rspack_javascript_tag "application", "data-turbo-track": "reload")
 if (layout = self.layout)
@@ -80,6 +83,7 @@ configure_containers pm, port: RspackRails.config.dev_server_port
 say "Installing @rspack/cli, @rspack/core and @rspack/dev-server (Rspack #{RspackRails::RspackVersion::MAJOR})"
 rspack_packages = %w[@rspack/cli @rspack/core @rspack/dev-server].map { |name| RspackRails::RspackVersion.pin(name) }
 run pm.add_dev_command(*rspack_packages), abort_on_failure: true
+preset_commands(presets, pm).each { |command| run command, abort_on_failure: true }
 
 # rspack:migrate and template.rb (RSPACK_TEMPLATE) have more steps after this one.
 unless @rspack_migrating || ENV["RSPACK_TEMPLATE"]

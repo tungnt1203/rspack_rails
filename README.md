@@ -23,11 +23,17 @@ bin/dev
 
 That writes one `rspack.config.mjs`, which is yours. Add Sass, Tailwind CSS, React, TypeScript or Stimulus the way you would in any Rspack project: a package and a few lines of config ([Adding tools](docs/guide.md#adding-tools)).
 
+To start with React and/or TypeScript already set up, pass presets (see [Presets](docs/guide.md#presets)):
+
+```bash
+RSPACK_PRESET=react,typescript rails new myapp -m https://raw.githubusercontent.com/tungnt1203/rspack_rails/main/template.rb
+```
+
 **An existing app**
 
 ```bash
 bundle add rspack_rails
-bin/rails rspack:install
+bin/rails rspack:install          # or rspack:install[react,typescript]
 bin/dev
 ```
 

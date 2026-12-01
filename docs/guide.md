@@ -140,6 +140,23 @@ worker.postMessage({ rows })
 
 `rspack.config.mjs` is yours, so each tool is a package and a few lines in it. [rspack.rs](https://rspack.rs) documents each in full. [Recipes](recipes.md) has more: environment values, aliases, Less, PostCSS, Vue, Svelte, Preact, jQuery globals and plugins.
 
+### Presets
+
+`rspack:install` can set up React and TypeScript for you, with the same steps as the two sections below:
+
+```bash
+bin/rails "rspack:install[react]"
+bin/rails "rspack:install[react,typescript]"
+RSPACK_PRESET=react,typescript rails new myapp -m template.rb   # or any of the install and migrate commands
+```
+
+| Preset | What it adds |
+|---|---|
+| `react` | `react`, `react-dom`, React Fast Refresh in `rspack.config.mjs`, `app/javascript/application.jsx` (mounts `data-react-component` elements), `components/Hello.jsx`, and a `react_component` helper in `ApplicationHelper` |
+| `typescript` | `typescript`, `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script, and `application.ts`; with `react`, `.tsx` files and `@types/react` |
+
+Presets only add: an existing `application.*` entry point, `tsconfig.json` or `typecheck` script is kept, and a `rspack.config.mjs` you have edited past recognition is left alone with a note to follow the section below by hand. Use it as `<%= react_component "Hello", name: "World" %>` in a view.
+
 ### TypeScript
 
 `.ts` and `.tsx` files compile out of the box with Rspack's built-in SWC loader. SWC strips types without checking them, so add a check to your scripts:

@@ -4,6 +4,7 @@ require "json"
 require_relative "app"
 require_relative "containers"
 require_relative "layout_installer"
+require_relative "preset_installer"
 require_relative "rspack_version"
 require_relative "webpacker"
 
@@ -13,6 +14,7 @@ module RspackRails
   # so these methods can use Thor actions (say, gsub_file, insert_into_file).
   module Installer
     include LayoutInstaller
+    include PresetInstaller
 
     TEMPLATES = File.expand_path("../install", __dir__)
 

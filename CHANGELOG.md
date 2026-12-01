@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+- `bin/rails "rspack:install[react,typescript]"` (or `RSPACK_PRESET=react,typescript`, which also works with `template.rb` and `rspack:migrate`) sets up React with Fast Refresh and a `react_component` helper, and TypeScript with a `tsconfig.json` and a `typecheck` script. Presets only add: an existing entry point, `tsconfig.json` or script is kept
+
 - `bin/rails rspack:doctor:fix` repairs what the doctor finds and a file can fix: a missing, non-executable or `Procfile.dev`-less `bin/dev`, and a missing or wrong `js` process in `Procfile.dev`. It then reports as `rspack:doctor` does
 
 - `rspack:build` skips the build when nothing it reads changed since the last one (`app/javascript`, views, helpers, components, `rspack.config.mjs`, `package.json`, the lockfile, `RAILS_ENV`, `NODE_ENV`), so `bin/rails test` and a repeated `assets:precompile` stop rebuilding. `RSPACK_FORCE_BUILD=1` builds anyway, for example after changing an environment variable the config reads
