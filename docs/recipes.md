@@ -293,7 +293,7 @@ Import the locales you want by name. The ignored ones throw if the code ever rea
 
 ## Sizes, duplicates and slow builds
 
-- **Bundle contents and duplicates:** Rsdoctor, in [Production](production.md#bundle-analysis).
+- **Bundle contents and duplicates:** `bin/rails rspack:analyze`, in [Production](production.md#bundle-analysis).
 - **What a build spends its time on:** Rsdoctor's timeline, or Rspack's own trace: `RSPACK_PROFILE=OVERVIEW bin/rails rspack:build` writes `.rspack-profile-<time>-<pid>/rspack.log` in the app root (add `/.rspack-profile-*` to `.gitignore`). [rspack.rs/guide/diagnostics/profile](https://rspack.rs/guide/diagnostics/profile) explains how to read it.
 - **Circular imports:** `new rspack.CircularCheckRspackPlugin({ exclude: /node_modules/ })` in `plugins` lists the ones in your code as warnings. Add `failOnError: true` to fail the build; without the `exclude`, cycles inside packages such as Svelte would fail it too.
 
