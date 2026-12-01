@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ## [2.3.0] - 2026-12-01
+
 - New preset `hotwire`: `rspack:install[hotwire]` (or `RSPACK_PRESET=hotwire`, alone or with `typescript`) adds `@hotwired/turbo-rails` and `@hotwired/stimulus`, the `turbo-rails` gem when the Gemfile lacks it, an `application.js` that imports Turbo and the controllers, and a `controllers/` directory with the index that registers every controller. Presets only add: existing entries, controllers and files are kept
 
 - Docs: a Turbo section in the guide (`data-turbo-track`, code that runs once per full page load, Turbo Streams, two entries on one page)
