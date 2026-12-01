@@ -30,6 +30,19 @@ namespace :rspack do
     exit 1 unless doctor.ok?
   end
 
+  namespace :doctor do
+    desc "Run rspack:doctor, repairing what it can by writing files (bin/dev, Procfile.dev)"
+    task fix: :environment do
+      require "rspack_rails/doctor"
+      doctor = RspackRails::Doctor.new(Rails.root)
+      fixed = doctor.fix!
+      puts(fixed.empty? ? "Nothing to fix automatically." : "Fixed: #{fixed.join(", ")}")
+      puts
+      doctor.report
+      exit 1 unless doctor.ok?
+    end
+  end
+
   desc "Install JavaScript dependencies"
   task :dependencies do
     RspackRails::RakeTasks.install_dependencies!(RspackRails::PackageManager.detect(Rails.root))

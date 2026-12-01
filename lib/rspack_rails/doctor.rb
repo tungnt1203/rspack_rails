@@ -12,8 +12,9 @@ module RspackRails
   # Inspects a Rails app's rspack setup and reports what is missing. The checks
   # live in groups under lib/rspack_rails/doctor/, which share one Context.
   class Doctor
-    # hint is a String, or an Array of lines.
-    Check = Struct.new(:status, :name, :detail, :hint)
+    # hint is a String, or an Array of lines. fix, when there is one, is a callable
+    # that repairs the problem by writing files (`rspack:doctor:fix` runs it).
+    Check = Struct.new(:status, :name, :detail, :hint, :fix)
     SYMBOLS = { ok: "✓", warn: "!", error: "✗" }.freeze
     # In report order.
     GROUPS = [PackageChecks, BuildChecks, LayoutChecks, WebpackerChecks, ProcessChecks, DevServerChecks].freeze
@@ -28,6 +29,14 @@ module RspackRails
 
     def ok?
       checks.none? { |check| check.status == :error }
+    end
+
+    # Runs the fix of every check that is not ok and has one, and returns the
+    # names of the checks it fixed. The checks are read again afterwards.
+    def fix!
+      fixed = checks.select { |check| check.status != :ok && check.fix }.each { |check| check.fix.call }
+      @checks = nil
+      fixed.map(&:name)
     end
 
     def report(io = $stdout)

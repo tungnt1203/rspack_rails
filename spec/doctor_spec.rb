@@ -189,6 +189,49 @@ RSpec.describe RspackRails::Doctor do
     expect(check("bin/dev").detail).to eq("missing")
   end
 
+  describe "#fix!" do
+    it "makes bin/dev executable again" do
+      set_up_complete_app
+      @root.join("bin/dev").chmod(0o644)
+      expect(doctor.fix!).to eq(["bin/dev"])
+      expect(@root.join("bin/dev")).to be_executable
+    end
+
+    it "writes bin/dev when it is missing or does not start Procfile.dev" do
+      set_up_complete_app
+      @root.join("bin/dev").delete
+      d = doctor
+      expect(d.fix!).to eq(["bin/dev"])
+      expect(@root.join("bin/dev").read).to include("foreman start -f Procfile.dev")
+      expect(@root.join("bin/dev")).to be_executable
+      expect(d.checks.find { |c| c.name == "bin/dev" }.status).to eq(:ok)
+    end
+
+    it "sets the js process of Procfile.dev, keeping the other lines" do
+      set_up_complete_app
+      write("Procfile.dev", "web: bin/rails server\njs: yarn build:watch\ncss: bin/rails tailwindcss:watch\n")
+      expect(doctor.fix!).to eq(["Procfile.dev"])
+      expect(@root.join("Procfile.dev").read)
+        .to eq("web: bin/rails server\njs: npm run dev\ncss: bin/rails tailwindcss:watch\n")
+    end
+
+    it "adds a js process, or creates Procfile.dev" do
+      set_up_complete_app
+      write("Procfile.dev", "web: bin/rails server")
+      doctor.fix!
+      expect(@root.join("Procfile.dev").read).to eq("web: bin/rails server\njs: npm run dev\n")
+      @root.join("Procfile.dev").delete
+      doctor.fix!
+      expect(@root.join("Procfile.dev").read).to end_with("js: npm run dev\n")
+      expect(@root.join("Procfile.dev").read).to start_with("web: ")
+    end
+
+    it "fixes nothing in an app that is fine" do
+      set_up_complete_app
+      expect(doctor.fix!).to eq([])
+    end
+  end
+
   it "warns when a Dockerfile is there but the package manager has no lockfile" do
     set_up_complete_app
     expect(doctor.checks.map(&:name)).not_to include("Lockfile")
