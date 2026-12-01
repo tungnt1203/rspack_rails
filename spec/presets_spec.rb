@@ -15,7 +15,7 @@ RSpec.describe RspackRails::Presets do
 
     it "raises on a name that is not a preset" do
       expect { described_class.parse("typescript,react") }
-        .to raise_error(RspackRails::Error, "Unknown preset react. Presets: typescript, hotwire")
+        .to raise_error(RspackRails::Error, "Unknown preset react. Presets: typescript, hotwire, tailwind")
     end
   end
 
@@ -60,6 +60,37 @@ RSpec.describe RspackRails::Presets do
                                     "app/javascript/controllers/hello_controller.ts", "tsconfig.json")
       expect(files.keys).not_to include("app/javascript/application.js")
       expect(files["app/javascript/application.ts"]).to include("turbo-rails")
+    end
+  end
+
+  describe "Tailwind CSS" do
+    let(:config) { File.read(File.expand_path("../lib/install/rspack.config.mjs", __dir__)) }
+
+    it "adds tailwindcss and its loader as development packages" do
+      expect(described_class.packages(%w[tailwind])).to eq(dependencies: [], dev: %w[tailwindcss @tailwindcss/webpack])
+      expect(described_class.packages(%w[typescript tailwind])[:dev])
+        .to eq(%w[typescript tailwindcss @tailwindcss/webpack])
+    end
+
+    it "writes the stylesheet and an entry that imports it" do
+      files = described_class.files(%w[tailwind])
+      expect(files.keys).to eq(%w[app/javascript/application.js app/javascript/application.css])
+      expect(files["app/javascript/application.js"]).to end_with(%(import "./application.css"\n))
+      expect(files["app/javascript/application.css"]).to start_with('@import "tailwindcss";')
+    end
+
+    it "imports the stylesheet from the entry another preset writes" do
+      files = described_class.files(%w[hotwire typescript tailwind])
+      expect(files["app/javascript/application.ts"])
+        .to include("turbo-rails").and end_with(%(import "./application.css"\n))
+      expect(files.keys).not_to include("app/javascript/application.js")
+    end
+
+    it "adds the loader to the CSS rule of the generated config, once" do
+      updated = described_class.tailwind_config(config)
+      expect(updated).to include('use: [{ loader: "@tailwindcss/webpack", options: { base: root } }],')
+      expect(described_class.tailwind_config(updated)).to eq(updated)
+      expect(described_class.tailwind_config("export default {}")).to be_nil
     end
   end
 
