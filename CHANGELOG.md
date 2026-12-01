@@ -2,6 +2,8 @@
 
 ## [2.3.0] - 2026-12-01
 
+- `rspack:install` on an app that uses importmap-rails or jsbundling-rails (a default Rails app) stops before changing anything and points to `rspack:migrate`, instead of leaving a build that fails on `@hotwired/turbo-rails` and `@hotwired/stimulus-loading`. `rspack:doctor` warns about a leftover `config/importmap.rb` and a `controllers/index.js` that imports `@hotwired/stimulus-loading`. Docs: troubleshooting entry for the `Module not found` error (#98)
+
 - `bin/rails rspack:doctor:fix` also installs `@rspack` packages that are missing or older than the supported major (one install command for all of them, devDependencies included) and creates the lockfile a Docker build needs. A command that fails stops the task with its name
 
 - `bin/rails rspack:analyze` builds for production with Rsdoctor and writes a self-contained report to `tmp/rsdoctor/rsdoctor-report.html`, installing `@rsdoctor/rspack-plugin` when it is missing. The generated `rspack.config.mjs` loads Rsdoctor when `RSDOCTOR=true`; an older config needs the lines the docs show
