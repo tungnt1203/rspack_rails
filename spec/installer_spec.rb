@@ -51,37 +51,24 @@ RSpec.describe RspackRails::Installer do
   end
 
   describe "#apply_presets" do
-    before do
-      write("package.json", JSON.generate(name: "app", scripts: { "typecheck" => "mine" }))
-      write("rspack.config.mjs", File.read(File.expand_path("../lib/install/rspack.config.mjs", __dir__)))
-      write("app/helpers/application_helper.rb", "module ApplicationHelper\nend\n")
-    end
+    before { write("package.json", JSON.generate(name: "app", scripts: { "typecheck" => "mine" })) }
 
     it "does nothing without presets" do
       host.apply_presets([])
       expect(@root.join("app/javascript")).not_to exist
     end
 
-    it "writes the React entry, edits the config and adds the helper once" do
-      2.times { host.apply_presets(%w[react]) }
-      expect(@root.join("app/javascript/application.jsx").read).to include("createRoot")
-      expect(@root.join("app/javascript/components/Hello.jsx")).to exist
-      expect(@root.join("rspack.config.mjs").read.scan("new ReactRefreshRspackPlugin()").size).to eq(1)
-      expect(@root.join("app/helpers/application_helper.rb").read.scan("def react_component").size).to eq(1)
-      expect(@root.join("app/helpers/application_helper.rb").read).to start_with("module ApplicationHelper\n  # ")
-    end
-
-    it "adds typecheck without replacing one the app has" do
+    it "writes the entry and tsconfig.json, and keeps a typecheck script the app has" do
       host.apply_presets(%w[typescript])
-      expect(JSON.parse(@root.join("package.json").read)["scripts"]).to eq("typecheck" => "mine")
+      expect(@root.join("app/javascript/application.ts")).to exist
       expect(@root.join("tsconfig.json")).to exist
+      expect(JSON.parse(@root.join("package.json").read)["scripts"]).to eq("typecheck" => "mine")
     end
 
     it "keeps an existing entry point instead of adding one that shadows it" do
       write("app/javascript/application.js", "console.log(1)")
-      host.apply_presets(%w[react])
-      expect(@root.join("app/javascript/application.jsx")).not_to exist
-      expect(@root.join("app/javascript/components/Hello.jsx")).to exist
+      host.apply_presets(%w[typescript])
+      expect(@root.join("app/javascript/application.ts")).not_to exist
     end
 
     it "keeps an existing tsconfig.json" do
@@ -92,12 +79,9 @@ RSpec.describe RspackRails::Installer do
   end
 
   describe "#preset_commands" do
-    it "builds one add command for dependencies and one for dev dependencies" do
+    it "builds one add command for the development packages" do
       pm = RspackRails::PackageManager.new(@root)
-      expect(host.preset_commands(%w[react typescript], pm)).to eq(
-        ["npm install react react-dom",
-         "npm install --save-dev @rspack/plugin-react-refresh react-refresh typescript @types/react @types/react-dom"]
-      )
+      expect(host.preset_commands(%w[typescript], pm)).to eq(["npm install --save-dev typescript"])
       expect(host.preset_commands([], pm)).to eq([])
     end
   end

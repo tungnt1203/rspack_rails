@@ -2,7 +2,7 @@
 
 ## [2.2.0] - 2026-12-01
 
-- `bin/rails "rspack:install[react,typescript]"` (or `RSPACK_PRESET=react,typescript`, which also works with `template.rb` and `rspack:migrate`) sets up React with Fast Refresh and a `react_component` helper, and TypeScript with a `tsconfig.json` and a `typecheck` script. Presets only add: an existing entry point, `tsconfig.json` or script is kept
+- `bin/rails "rspack:install[typescript]"` (or `RSPACK_PRESET=typescript`, which also works with `template.rb` and `rspack:migrate`) sets up TypeScript: `typescript`, a `tsconfig.json`, a `typecheck` script and `application.ts`. A preset only adds: an existing entry point, `tsconfig.json` or script is kept
 
 - `bin/rails rspack:doctor:fix` repairs what the doctor finds and a file can fix: a missing, non-executable or `Procfile.dev`-less `bin/dev`, and a missing or wrong `js` process in `Procfile.dev`. It then reports as `rspack:doctor` does
 

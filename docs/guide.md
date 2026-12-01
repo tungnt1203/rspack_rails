@@ -142,20 +142,14 @@ worker.postMessage({ rows })
 
 ### Presets
 
-`rspack:install` can set up React and TypeScript for you, with the same steps as the two sections below:
+`rspack:install` can set up TypeScript for you, with the steps of the [TypeScript](#typescript) section below:
 
 ```bash
-bin/rails "rspack:install[react]"
-bin/rails "rspack:install[react,typescript]"
-RSPACK_PRESET=react,typescript rails new myapp -m template.rb   # or any of the install and migrate commands
+bin/rails "rspack:install[typescript]"
+RSPACK_PRESET=typescript rails new myapp -m template.rb   # also with rspack:install and rspack:migrate
 ```
 
-| Preset | What it adds |
-|---|---|
-| `react` | `react`, `react-dom`, React Fast Refresh in `rspack.config.mjs`, `app/javascript/application.jsx` (mounts `data-react-component` elements), `components/Hello.jsx`, and a `react_component` helper in `ApplicationHelper` |
-| `typescript` | `typescript`, `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script, and `application.ts`; with `react`, `.tsx` files and `@types/react` |
-
-Presets only add: an existing `application.*` entry point, `tsconfig.json` or `typecheck` script is kept, and a `rspack.config.mjs` you have edited past recognition is left alone with a note to follow the section below by hand. Use it as `<%= react_component "Hello", name: "World" %>` in a view.
+It adds `typescript`, a `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script and `app/javascript/application.ts`. A preset only adds: an existing `application.*` entry point, `tsconfig.json` or `typecheck` script is kept.
 
 ### TypeScript
 
