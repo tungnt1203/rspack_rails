@@ -142,14 +142,20 @@ worker.postMessage({ rows })
 
 ### Presets
 
-`rspack:install` can set up TypeScript for you, with the steps of the [TypeScript](#typescript) section below:
+`rspack:install` can set up Hotwire and TypeScript for you, with the steps of the [Stimulus](#stimulus), [Turbo](#turbo) and [TypeScript](#typescript) sections below:
 
 ```bash
-bin/rails "rspack:install[typescript]"
-RSPACK_PRESET=typescript rails new myapp -m template.rb   # also with rspack:install and rspack:migrate
+bin/rails "rspack:install[hotwire]"
+bin/rails "rspack:install[hotwire,typescript]"
+RSPACK_PRESET=hotwire rails new myapp --skip-javascript -m template.rb   # also with rspack:install and rspack:migrate
 ```
 
-It adds `typescript`, a `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script and `app/javascript/application.ts`. A preset only adds: an existing `application.*` entry point, `tsconfig.json` or `typecheck` script is kept.
+| Preset | What it adds |
+|---|---|
+| `hotwire` | `@hotwired/turbo-rails` and `@hotwired/stimulus`, the `turbo-rails` gem when the Gemfile lacks it, an `application.js` that imports Turbo and `./controllers`, and `controllers/` with `application.js`, the `index.js` of the Stimulus section and a `hello_controller.js` |
+| `typescript` | `typescript`, a `tsconfig.json` (with the `@/*` alias and `isolatedModules`), a `typecheck` script and `application.ts`; with `hotwire`, the Stimulus files are `.ts` too (`index.js` stays JavaScript) |
+
+A preset only adds: an existing `application.*` entry point, controller, `tsconfig.json` or `typecheck` script is kept. A default `rails new` (importmap, Turbo and Stimulus) does not need `hotwire`: `rspack:migrate` moves its pins to npm.
 
 ### TypeScript
 
@@ -227,6 +233,25 @@ if (import.meta.webpackHot) {
 ```
 
 Import `./controllers` from your entry. `admin/user_card_controller.js` becomes `admin--user-card`. Under `rspack serve`, editing or adding a controller swaps it in the open page, so form input and other page state survive. [`rspack:migrate`](migrating.md) writes this `index.js` for an importmap app that had stimulus-rails.
+
+### Turbo
+
+```bash
+npm install @hotwired/turbo-rails
+bundle add turbo-rails   # the Turbo Streams and Frames helpers, and the turbo_stream format
+```
+
+```js
+// app/javascript/application.js
+import "@hotwired/turbo-rails"
+```
+
+A few things to know when Turbo and rspack_rails meet:
+
+- **`data-turbo-track="reload"`** is on the script and stylesheet tags that `rspack:install` and `rspack:migrate` write. When a visit lands on a page that links other files (new fingerprints after a deploy), Turbo does a full page load, so a visitor never runs old JavaScript against new HTML. Under `rspack serve` the files keep their names, so editing code does not trigger it; hot updates and reloads are rspack's. Put the attribute on any other entry you want treated the same way: `rspack_javascript_tag "admin", "data-turbo-track": "reload"`.
+- **Modules run once per full page load**, not once per visit. Set up behavior per page in Stimulus controllers (which connect and disconnect as Turbo swaps the page) or in a `turbo:load` listener.
+- **Turbo Streams over Action Cable** need nothing more: `@hotwired/turbo-rails` depends on `@rails/actioncable`, and rspack puts it in a chunk of its own that loads from next to the entry.
+- **Two entries on one page** both import Turbo, which then loads twice. Share it as [Entry points](#entry-points) and the [recipes](recipes.md) describe.
 
 ### Sass
 

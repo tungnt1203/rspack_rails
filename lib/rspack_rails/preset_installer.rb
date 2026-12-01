@@ -7,12 +7,12 @@ module RspackRails
   # The installer steps for presets (see Presets). Mixed into Installer, so
   # these methods can use Thor actions (say, create_file, insert_into_file).
   module PresetInstaller
-    # The presets asked for with `rspack:install[typescript]` or RSPACK_PRESET=typescript.
+    # The presets asked for with `rspack:install[hotwire,typescript]` or RSPACK_PRESET=hotwire,typescript.
     def requested_presets
       Presets.parse(ENV.fetch("RSPACK_PRESET", ""))
     end
 
-    # Writes the entry point and tsconfig.json of the presets and adds their package.json
+    # Writes the entry point, controllers and tsconfig.json of the presets and adds their package.json
     # scripts. Files the app already have are left as they are.
     def apply_presets(presets)
       return if presets.empty?
@@ -37,10 +37,15 @@ module RspackRails
       create_file path, content
     end
 
-    # The packages the presets need, as an add command.
-    def preset_commands(presets, package_manager)
-      dev = Presets.dev_packages(presets)
-      dev.any? ? [package_manager.add_dev_command(*dev)] : []
+    # The commands that install what the presets need: the npm packages, and the
+    # turbo-rails gem for Turbo's server side.
+    def preset_commands(presets, package_manager, gemfile: rspack_app.read("Gemfile"))
+      packages = Presets.packages(presets)
+      [
+        (package_manager.add_command(*packages[:dependencies]) if packages[:dependencies].any?),
+        (package_manager.add_dev_command(*packages[:dev]) if packages[:dev].any?),
+        Presets.gem_command(presets, gemfile)
+      ].compact
     end
   end
 end
