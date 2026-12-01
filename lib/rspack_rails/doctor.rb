@@ -13,7 +13,7 @@ module RspackRails
   # live in groups under lib/rspack_rails/doctor/, which share one Context.
   class Doctor
     # hint is a String, or an Array of lines. fix, when there is one, is a callable
-    # that repairs the problem by writing files (`rspack:doctor:fix` runs it).
+    # that repairs the problem, by writing a file or running a command (`rspack:doctor:fix` runs it).
     Check = Struct.new(:status, :name, :detail, :hint, :fix)
     SYMBOLS = { ok: "✓", warn: "!", error: "✗" }.freeze
     # In report order.
@@ -31,12 +31,14 @@ module RspackRails
       checks.none? { |check| check.status == :error }
     end
 
-    # Runs the fix of every check that is not ok and has one, and returns the
-    # names of the checks it fixed. The checks are read again afterwards.
+    # Runs the fix of every check that is not ok and has one (a fix several checks share runs
+    # once), and returns the names of the checks it fixed. The checks are read again afterwards.
+    # A fix that runs a command raises RspackRails::Error when the command fails.
     def fix!
-      fixed = checks.select { |check| check.status != :ok && check.fix }.each { |check| check.fix.call }
+      fixable = checks.select { |check| check.status != :ok && check.fix }
+      fixable.map(&:fix).uniq.each(&:call)
       @checks = nil
-      fixed.map(&:name)
+      fixable.map(&:name)
     end
 
     def report(io = $stdout)

@@ -63,7 +63,8 @@ module RspackRails
 
         Check.new(:warn, "Lockfile", "#{lockfile} is missing, which `#{package_manager.frozen_install_command}` " \
                                      "in the Docker build needs",
-                  "Run `#{package_manager.install_command}` and commit #{lockfile}")
+                  "Run `#{package_manager.install_command}` and commit #{lockfile}",
+                  -> { run(package_manager.install_command) })
       end
 
       def procfile_check

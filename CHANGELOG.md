@@ -1,10 +1,12 @@
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-01
+
+- `bin/rails rspack:doctor:fix` also installs `@rspack` packages that are missing or older than the supported major (one install command for all of them, devDependencies included) and creates the lockfile a Docker build needs. A command that fails stops the task with its name
+
 - `bin/rails rspack:analyze` builds for production with Rsdoctor and writes a self-contained report to `tmp/rsdoctor/rsdoctor-report.html`, installing `@rsdoctor/rspack-plugin` when it is missing. The generated `rspack.config.mjs` loads Rsdoctor when `RSDOCTOR=true`; an older config needs the lines the docs show
 
 - New preset `tailwind`: `rspack:install[tailwind]` (or `RSPACK_PRESET=tailwind`, with or without the other presets) adds `tailwindcss` and `@tailwindcss/webpack`, puts the loader in the CSS rule of `rspack.config.mjs`, and writes `app/javascript/application.css` imported from the entry
-
-## [2.3.0] - 2026-12-01
 
 - New preset `hotwire`: `rspack:install[hotwire]` (or `RSPACK_PRESET=hotwire`, alone or with `typescript`) adds `@hotwired/turbo-rails` and `@hotwired/stimulus`, the `turbo-rails` gem when the Gemfile lacks it, an `application.js` that imports Turbo and the controllers, and a `controllers/` directory with the index that registers every controller. Presets only add: existing entries, controllers and files are kept
 

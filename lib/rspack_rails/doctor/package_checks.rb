@@ -36,7 +36,8 @@ module RspackRails
         package = installed_package(name)
         return package_version_check(label, package["version"]) if package
 
-        Check.new(name == :"dev-server" ? :warn : :error, label, "not installed", "Run `#{add_command(label)}`")
+        Check.new(name == :"dev-server" ? :warn : :error, label, "not installed", "Run `#{add_command(label)}`",
+                  install_packages)
       end
 
       # The generated rspack.config.mjs is written for one Rspack major version.
@@ -45,10 +46,23 @@ module RspackRails
         case RspackVersion.compare(version)
         when :supported then Check.new(:ok, label, version)
         when :older
-          Check.new(:error, label, "#{version}, but rspack_rails needs Rspack #{major}", "Run `#{add_command(label)}`")
+          Check.new(:error, label, "#{version}, but rspack_rails needs Rspack #{major}", "Run `#{add_command(label)}`",
+                    install_packages)
         else
           Check.new(:warn, label, "#{version}; rspack_rails is tested with Rspack #{major}",
                     "Run `#{add_command(label)}` if the build fails")
+        end
+      end
+
+      # One fix for every @rspack package that is missing or older than the supported major,
+      # so they are installed with a single command.
+      def install_packages
+        @install_packages ||= lambda do
+          labels = PACKAGES.filter_map do |name|
+            package = installed_package(name)
+            "@rspack/#{name}" if package.nil? || RspackVersion.compare(package["version"]) == :older
+          end
+          run(package_manager.add_dev_command(*labels.map { |label| RspackVersion.pin(label) }))
         end
       end
 

@@ -72,7 +72,7 @@ bin/rails rspack:analyze
 
 It builds for production with Rsdoctor on and writes a report you open in a browser, `tmp/rsdoctor/rsdoctor-report.html`, with no server left running. It installs `@rsdoctor/rspack-plugin` as a development dependency when the app lacks it. The next `rspack:build` builds again, since the analyzed build replaced `public/rspack`.
 
-A config written by `rspack:install` 2.4 or later loads Rsdoctor when `RSDOCTOR=true`. For an older one, add the same to `rspack.config.mjs`:
+A config written by `rspack:install` 2.3 or later loads Rsdoctor when `RSDOCTOR=true`. For an older one, add the same to `rspack.config.mjs`:
 
 ```js
 const rsdoctor = process.env.RSDOCTOR === "true" ? await import("@rsdoctor/rspack-plugin") : null;
@@ -107,6 +107,8 @@ performance: { hints: "error", maxEntrypointSize: 400_000, maxAssetSize: 400_000
 ```
 
 The task exits with status 1 when there are errors, so it can run in CI. Warnings do not fail it.
+
+`bin/rails rspack:doctor:fix` repairs what a file or a package install can: `bin/dev` and `Procfile.dev`, missing or outdated `@rspack` packages, and the lockfile a Docker build needs. It then prints the report. Node.js, the Dockerfile and your layouts are left to you.
 
 What it checks, and how serious a failure is:
 
