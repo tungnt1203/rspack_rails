@@ -2,6 +2,7 @@
 
 require "rspack_rails/installer"
 require "rspack_rails/rake_tasks"
+require "rspack_rails/build_fingerprint"
 
 namespace :rspack do
   desc "Set up rspack in this Rails app"
@@ -34,13 +35,22 @@ namespace :rspack do
     RspackRails::RakeTasks.install_dependencies!(RspackRails::PackageManager.detect(Rails.root))
   end
 
-  desc "Build JavaScript bundles with rspack"
-  task build: :dependencies do
+  desc "Build JavaScript bundles with rspack, unless nothing changed (RSPACK_FORCE_BUILD=1 to rebuild)"
+  task :build do
+    fingerprint = RspackRails::BuildFingerprint.new(Rails.root)
+    digest = fingerprint.current
+    if ENV["RSPACK_FORCE_BUILD"].to_s.empty? && fingerprint.fresh?(digest)
+      puts "rspack:build skipped: nothing changed since the last build (RSPACK_FORCE_BUILD=1 to rebuild)"
+      next
+    end
+
+    Rake::Task["rspack:dependencies"].invoke
     command = RspackRails::PackageManager.detect(Rails.root).run_command("build")
     # `rspack build` defaults NODE_ENV to production. Development and test
     # builds keep source maps and skip minification; staging etc. stay production.
     node_env = Rails.env.development? || Rails.env.test? ? "development" : "production"
     RspackRails::RakeTasks.run!(command, env: { "NODE_ENV" => ENV.fetch("NODE_ENV", node_env) })
+    fingerprint.store!(digest)
   end
 
   desc "Remove the build output in public/rspack"

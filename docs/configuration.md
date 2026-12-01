@@ -39,6 +39,7 @@ plugins: [new rspack.DefinePlugin({ __SENTRY_ENABLED__: isProduction }), imagesP
 | `RSPACK_DEV_SERVER` | | `false` turns the dev server check off; the helpers always use the last build in `public/rspack` |
 | `NODE_VERSION` | the local `node --version` | Node.js version `rspack:install` writes into the `Dockerfile` |
 | `RSPACK_SKIP_BUILD` | | Any value stops `rspack:build` from running before `assets:precompile` and test tasks |
+| `RSPACK_FORCE_BUILD` | | Any value makes `rspack:build` build even when nothing changed since the last build |
 | `RSPACK_FORCE` | | `1` lets `rspack:migrate` run on a dirty git tree |
 
 ## Ruby configuration
@@ -62,6 +63,6 @@ Deprecations go through `Rails.application.deprecators`, so `config.active_suppo
 |---|---|
 | `bin/rails rspack:install` | Sets up Rspack: config, entry, scripts, layout tags, `Procfile.dev` |
 | `bin/rails rspack:migrate` | Moves an importmap or jsbundling app to Rspack |
-| `bin/rails rspack:build` | Installs JavaScript dependencies, then runs `build` |
+| `bin/rails rspack:build` | Installs JavaScript dependencies, then runs `build`; skipped when `app/javascript`, the views, the config, `package.json` and the lockfile are unchanged since the last build |
 | `bin/rails rspack:clobber` | Removes `public/rspack` (also runs with `assets:clobber`) |
 | `bin/rails rspack:doctor` | Checks Node.js, packages, config, build output, layout, `bin/dev`, `Procfile.dev`, the dev server, and a Dockerfile or dev container if there is one ([what it checks](production.md#doctor)) |
