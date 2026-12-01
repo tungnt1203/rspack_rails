@@ -69,6 +69,12 @@ module RspackRails
         end
       end
 
+      # Runs a shell command in the app (for fixes), or raises with the command that failed.
+      # devDependencies are installed even when the shell has NODE_ENV=production.
+      def run(command)
+        system({ "NODE_ENV" => "development" }, command, chdir: root.to_s) || raise(Error, "#{command} failed")
+      end
+
       def exist?(path)
         @app.path(path).exist?
       end

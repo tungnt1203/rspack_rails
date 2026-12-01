@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- `bin/rails rspack:doctor:fix` also installs `@rspack` packages that are missing or older than the supported major (one install command for all of them, devDependencies included) and creates the lockfile a Docker build needs. A command that fails stops the task with its name
+
 - `bin/rails rspack:analyze` builds for production with Rsdoctor and writes a self-contained report to `tmp/rsdoctor/rsdoctor-report.html`, installing `@rsdoctor/rspack-plugin` when it is missing. The generated `rspack.config.mjs` loads Rsdoctor when `RSDOCTOR=true`; an older config needs the lines the docs show
 
 - New preset `tailwind`: `rspack:install[tailwind]` (or `RSPACK_PRESET=tailwind`, with or without the other presets) adds `tailwindcss` and `@tailwindcss/webpack`, puts the loader in the CSS rule of `rspack.config.mjs`, and writes `app/javascript/application.css` imported from the entry

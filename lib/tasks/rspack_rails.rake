@@ -35,7 +35,7 @@ namespace :rspack do
   end
 
   namespace :doctor do
-    desc "Run rspack:doctor, repairing what it can by writing files (bin/dev, Procfile.dev)"
+    desc "Run rspack:doctor, repairing what it can (bin/dev, Procfile.dev, missing packages, the lockfile)"
     task fix: :environment do
       require "rspack_rails/doctor"
       doctor = RspackRails::Doctor.new(Rails.root)

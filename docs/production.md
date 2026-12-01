@@ -108,6 +108,8 @@ performance: { hints: "error", maxEntrypointSize: 400_000, maxAssetSize: 400_000
 
 The task exits with status 1 when there are errors, so it can run in CI. Warnings do not fail it.
 
+`bin/rails rspack:doctor:fix` repairs what a file or a package install can: `bin/dev` and `Procfile.dev`, missing or outdated `@rspack` packages, and the lockfile a Docker build needs. It then prints the report. Node.js, the Dockerfile and your layouts are left to you.
+
 What it checks, and how serious a failure is:
 
 | Area | Checks | Fails as |

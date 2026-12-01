@@ -226,6 +226,48 @@ RSpec.describe RspackRails::Doctor do
       expect(@root.join("Procfile.dev").read).to start_with("web: ")
     end
 
+    describe "packages and lockfile" do
+      before { allow_any_instance_of(RspackRails::Doctor::Context).to receive(:system).and_return(true) }
+
+      def commands
+        calls = []
+        allow_any_instance_of(RspackRails::Doctor::Context).to receive(:system) do |_, env, command, **options|
+          calls << [env, command, options]
+          true
+        end
+        yield
+        calls
+      end
+
+      it "installs every missing or older @rspack package with one command" do
+        set_up_complete_app
+        FileUtils.rm_rf(@root.join("node_modules/@rspack/cli"))
+        install_package("@rspack/core", version: "1.7.0")
+        calls = commands { expect(doctor.fix!).to eq(["@rspack/cli", "@rspack/core"]) }
+        expect(calls).to eq([[{ "NODE_ENV" => "development" },
+                              "npm install --save-dev @rspack/cli@^2 @rspack/core@^2", { chdir: @root.to_s }]])
+      end
+
+      it "installs the dependencies to create the lockfile a Docker build needs" do
+        set_up_complete_app
+        write("Dockerfile", "FROM node\nRUN npm ci\n")
+        calls = commands { doctor.fix! }
+        expect(calls.map { |_, command, _| command }).to include("npm install")
+      end
+
+      it "raises with the command that failed" do
+        set_up_complete_app
+        FileUtils.rm_rf(@root.join("node_modules/@rspack/cli"))
+        allow_any_instance_of(RspackRails::Doctor::Context).to receive(:system).and_return(false)
+        expect { doctor.fix! }.to raise_error(RspackRails::Error, "npm install --save-dev @rspack/cli@^2 failed")
+      end
+
+      it "cannot fix a missing Node.js" do
+        set_up_complete_app
+        expect(doctor(node_version: nil).fix!).to eq([])
+      end
+    end
+
     it "fixes nothing in an app that is fine" do
       set_up_complete_app
       expect(doctor.fix!).to eq([])
