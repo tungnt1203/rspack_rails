@@ -128,6 +128,21 @@ RSpec.describe RspackRails::Doctor do
     expect(check("Build output").status).to eq(:ok)
   end
 
+  it "warns about what is left of importmap: its config and the stimulus-loading index" do
+    set_up_complete_app
+    expect(doctor.checks.map(&:name)).not_to include("Importmap")
+    write("config/importmap.rb", %(pin "application"\n))
+    write("app/javascript/controllers/index.js",
+          %(import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"\n))
+    importmap = check("Importmap")
+    expect(importmap.status).to eq(:warn)
+    expect(importmap.detail).to include("config/importmap.rb", "@hotwired/stimulus-loading")
+    expect(Array(importmap.hint).join).to include("rspack:migrate")
+    @root.join("config/importmap.rb").delete
+    write("app/javascript/controllers/index.js", "// registers through rspack\n")
+    expect(doctor.checks.map(&:name)).not_to include("Importmap")
+  end
+
   it "warns when importmap tags are still in the layout" do
     set_up_complete_app
     write("app/views/layouts/application.html.erb", "<%= javascript_importmap_tags %>")

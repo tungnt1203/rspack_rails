@@ -37,7 +37,7 @@ bin/rails rspack:install          # or rspack:install[hotwire,typescript,tailwin
 bin/dev
 ```
 
-**An app on importmap-rails or jsbundling-rails**
+**An app on importmap-rails or jsbundling-rails** (a default Rails 7.1+ app): `rspack:install` stops there and points to `rspack:migrate`, which moves the pins to npm and rewrites the layout and Stimulus index
 
 ```bash
 git commit -am "Before rspack"   # rspack:migrate needs a clean tree

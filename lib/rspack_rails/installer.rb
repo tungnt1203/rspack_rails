@@ -4,6 +4,7 @@ require "json"
 require_relative "app"
 require_relative "containers"
 require_relative "layout_installer"
+require_relative "migration"
 require_relative "preset_installer"
 require_relative "rspack_version"
 require_relative "webpacker"
@@ -38,6 +39,20 @@ module RspackRails
 
       say "#{package_manager.name} was not found on PATH (#{package_manager.detected_from}). " \
           "Install it and run this task again. Nothing was changed.", :red
+      exit 1
+    end
+
+    # Stops before any file is edited on an app that bundles JavaScript with importmap-rails or
+    # jsbundling-rails: its entry and controllers import through importmap (`@hotwired/turbo-rails`,
+    # `@hotwired/stimulus-loading`), which Rspack cannot resolve, so the build would fail.
+    # `rspack:migrate` moves such an app; it sets @rspack_migrating before it runs the install steps.
+    def ensure_not_importmap!
+      source = Migration.new(destination_root).source
+      return if @rspack_migrating || !%i[importmap jsbundling].include?(source)
+
+      name = source == :importmap ? "importmap-rails" : "jsbundling-rails"
+      say "This app uses #{name}. rspack:install would leave its JavaScript importing through #{name}, " \
+          "and the build would fail. Run `bin/rails rspack:migrate` instead (commit first). Nothing was changed.", :red
       exit 1
     end
 

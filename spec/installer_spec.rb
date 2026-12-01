@@ -50,6 +50,31 @@ RSpec.describe RspackRails::Installer do
                                                               "scripts" => { "build" => "rspack build" })
   end
 
+  describe "#ensure_not_importmap!" do
+    def output
+      host.shell.stdout.string
+    end
+
+    it "stops on an importmap-rails app, naming rspack:migrate, and changes nothing" do
+      write("config/importmap.rb", %(pin "application"\n))
+      expect { host.ensure_not_importmap! }.to raise_error(SystemExit)
+      expect(output).to include("importmap-rails", "rspack:migrate", "Nothing was changed")
+    end
+
+    it "stops on a jsbundling-rails app" do
+      write("package.json", JSON.generate(scripts: { build: "esbuild app/javascript/*.* --bundle" }))
+      expect { host.ensure_not_importmap! }.to raise_error(SystemExit)
+      expect(output).to include("jsbundling-rails", "rspack:migrate")
+    end
+
+    it "lets an app without either through, and lets rspack:migrate through" do
+      expect { host.ensure_not_importmap! }.not_to raise_error
+      write("config/importmap.rb", %(pin "application"\n))
+      host.instance_variable_set(:@rspack_migrating, true)
+      expect { host.ensure_not_importmap! }.not_to raise_error
+    end
+  end
+
   describe "#apply_presets" do
     before { write("package.json", JSON.generate(name: "app", scripts: { "typecheck" => "mine" })) }
 

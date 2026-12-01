@@ -14,6 +14,12 @@ Fix the import, or turn it back into a warning in `rspack.config.mjs`:
 module: { parser: { javascript: { exportsPresence: "warn" } }, rules: [/* ... */] },
 ```
 
+## `Module not found: Can't resolve '@hotwired/turbo-rails'` (or `stimulus`, `stimulus-loading`)
+
+The app still bundles through importmap-rails, whose bare imports (`@hotwired/turbo-rails`, `@hotwired/stimulus-loading`) importmap resolves in the browser and Rspack cannot. `rspack:install` stops on such an app; `rspack:doctor` warns about `config/importmap.rb` and a `controllers/index.js` that imports `@hotwired/stimulus-loading`.
+
+Commit your work, then run `bin/rails rspack:migrate` ([Migrating](migrating.md)). It adds the npm packages, rewrites `controllers/index.js` to register controllers through Rspack, and replaces `javascript_importmap_tags` in the layout. To do it by hand: `npm install @hotwired/turbo-rails @hotwired/stimulus`, use the `controllers/index.js` of the [Stimulus](guide.md#stimulus) section, and remove `javascript_importmap_tags`.
+
 ## Pages load old code after I stop the dev server
 
 `public/rspack` holds the last `bin/rails rspack:build`, which is what pages link while the dev server is stopped. Run `bin/rails rspack:build` to refresh it. It also runs before tests and `assets:precompile`.
