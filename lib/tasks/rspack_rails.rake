@@ -6,7 +6,7 @@ require "rspack_rails/rake_tasks"
 require "rspack_rails/build_fingerprint"
 
 namespace :rspack do
-  desc "Set up rspack in this Rails app (presets: rspack:install[react,typescript])"
+  desc "Set up rspack in this Rails app (presets: rspack:install[hotwire,typescript])"
   task :install, [:preset] do |_task, args|
     presets = [args[:preset], *args.extras].compact
     ENV["RSPACK_PRESET"] = presets.join(",") unless presets.empty?
