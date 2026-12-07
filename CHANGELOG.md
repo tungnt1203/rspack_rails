@@ -2,6 +2,8 @@
 
 - `rspack:install` adds a `bin/rails rspack:doctor` step to `config/ci.rb`, after `bin/setup`, so `bin/ci` fails on a broken setup
 
+- The `rails -T` description of `rspack:install` no longer shows the `react` preset, which does not exist
+
 ## [2.3.0] - 2026-12-01
 
 - `rspack:install` on an app that uses importmap-rails or jsbundling-rails (a default Rails app) stops before changing anything and points to `rspack:migrate`, instead of leaving a build that fails on `@hotwired/turbo-rails` and `@hotwired/stimulus-loading`. `rspack:doctor` warns about a leftover `config/importmap.rb` and a `controllers/index.js` that imports `@hotwired/stimulus-loading`. Docs: troubleshooting entry for the `Module not found` error (#98)
