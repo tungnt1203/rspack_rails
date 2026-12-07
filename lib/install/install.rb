@@ -80,6 +80,7 @@ unless File.exist?("bin/dev") && File.read("bin/dev").include?("Procfile.dev")
 end
 
 configure_containers pm, port: RspackRails.config.dev_server_port
+add_doctor_to_ci
 
 say "Installing @rspack/cli, @rspack/core and @rspack/dev-server (Rspack #{RspackRails::RspackVersion::MAJOR})"
 rspack_packages = %w[@rspack/cli @rspack/core @rspack/dev-server].map { |name| RspackRails::RspackVersion.pin(name) }
