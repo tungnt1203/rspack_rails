@@ -2,6 +2,7 @@
 
 require "digest"
 require "pathname"
+require_relative "app"
 require_relative "manifest"
 require_relative "package_manager"
 require_relative "version"
@@ -20,6 +21,8 @@ module RspackRails
     # Directories read as source. Views, helpers and components are in the list
     # because Tailwind CSS scans them for class names.
     DIRECTORIES = %w[app/javascript app/views app/helpers app/components app/assets].freeze
+    # Tailwind CSS scans the whole app, so any of its code can add a class to the CSS.
+    TAILWIND_DIRECTORIES = %w[app lib config].freeze
     CONFIG_FILES = %w[
       rspack.config.mjs package.json tsconfig.json .browserslistrc
       postcss.config.js postcss.config.cjs postcss.config.mjs postcss.config.ts
@@ -62,8 +65,14 @@ module RspackRails
       path.read.strip if path.file?
     end
 
+    def directories
+      package = App.new(@root).package_json
+      tailwind = %w[dependencies devDependencies].any? { |key| package[key]&.key?("tailwindcss") }
+      tailwind ? DIRECTORIES + TAILWIND_DIRECTORIES : DIRECTORIES
+    end
+
     def inputs
-      files = DIRECTORIES.flat_map { |dir| Dir.glob(@root.join(dir, "**", "*"), File::FNM_DOTMATCH) }
+      files = directories.flat_map { |dir| Dir.glob(@root.join(dir, "**", "*"), File::FNM_DOTMATCH) }
       files += FILES.map { |file| @root.join(file).to_s }
       files.select { |file| File.file?(file) }.map { |file| Pathname(file) }.uniq.sort
     end

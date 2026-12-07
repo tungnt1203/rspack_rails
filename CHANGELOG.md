@@ -2,6 +2,8 @@
 
 - `rspack:install` adds a `bin/rails rspack:doctor` step to `config/ci.rb`, after `bin/setup`, so `bin/ci` fails on a broken setup
 
+- In an app with Tailwind CSS, `rspack:build` no longer skips the build after a change in `app`, `lib` or `config` (a class name added in a model or an initializer was missing from the CSS)
+
 - The `rails -T` description of `rspack:install` no longer shows the `react` preset, which does not exist
 
 ## [2.3.0] - 2026-12-01
