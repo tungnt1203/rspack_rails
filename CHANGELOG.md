@@ -2,6 +2,8 @@
 
 - In an app with Tailwind CSS, `rspack:build` no longer skips the build after a change in `app`, `lib` or `config` (a class name added in a model or an initializer was missing from the CSS)
 
+- The `rails -T` description of `rspack:install` no longer shows the `react` preset, which does not exist
+
 ## [2.3.0] - 2026-12-01
 
 - `rspack:install` on an app that uses importmap-rails or jsbundling-rails (a default Rails app) stops before changing anything and points to `rspack:migrate`, instead of leaving a build that fails on `@hotwired/turbo-rails` and `@hotwired/stimulus-loading`. `rspack:doctor` warns about a leftover `config/importmap.rb` and a `controllers/index.js` that imports `@hotwired/stimulus-loading`. Docs: troubleshooting entry for the `Module not found` error (#98)

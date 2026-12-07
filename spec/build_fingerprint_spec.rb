@@ -59,7 +59,8 @@ RSpec.describe RspackRails::BuildFingerprint do
 
   it "changes with Ruby files Tailwind CSS scans, in an app that uses it" do
     write("package.json", '{"devDependencies":{"tailwindcss":"^4"}}')
-    %w[app/models/badge.rb app/controllers/home_controller.rb lib/classes.rb config/initializers/forms.rb].each do |path|
+    paths = %w[app/models/badge.rb app/controllers/home_controller.rb lib/classes.rb config/initializers/forms.rb]
+    paths.each do |path|
       before_change = fingerprint.current
       write(path, "'p-4'")
       expect(fingerprint.current).not_to eq(before_change), path
