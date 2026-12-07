@@ -64,7 +64,7 @@ Deprecations go through `Rails.application.deprecators`, so `config.active_suppo
 |---|---|
 | `bin/rails rspack:install` | Sets up Rspack: config, entry, scripts, layout tags, `Procfile.dev`. `rspack:install[hotwire,typescript,tailwind]` adds [presets](guide.md#presets) |
 | `bin/rails rspack:migrate` | Moves an importmap or jsbundling app to Rspack |
-| `bin/rails rspack:build` | Installs JavaScript dependencies, then runs `build`; skipped when `app/javascript`, the views, the config, `package.json` and the lockfile are unchanged since the last build |
+| `bin/rails rspack:build` | Installs JavaScript dependencies, then runs `build`; skipped when `app/javascript`, the views, the config, `package.json` and the lockfile (with Tailwind CSS, everything in `app`, `lib` and `config`) are unchanged since the last build |
 | `bin/rails rspack:analyze` | Builds for production with Rsdoctor and writes a bundle report to `tmp/rsdoctor/rsdoctor-report.html` ([Bundle analysis](production.md#bundle-analysis)) |
 | `bin/rails rspack:clobber` | Removes `public/rspack` (also runs with `assets:clobber`) |
 | `bin/rails rspack:doctor:fix` | Runs the doctor after repairing what it can: a missing or non-executable `bin/dev`, the `js` process of `Procfile.dev`, `@rspack` packages that are missing or older than the supported major (one install command), and the lockfile a Docker build needs |

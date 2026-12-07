@@ -57,6 +57,21 @@ RSpec.describe RspackRails::BuildFingerprint do
     expect(fingerprint.current).to eq(before_change)
   end
 
+  it "changes with Ruby files Tailwind CSS scans, in an app that uses it" do
+    write("package.json", '{"devDependencies":{"tailwindcss":"^4"}}')
+    %w[app/models/badge.rb app/controllers/home_controller.rb lib/classes.rb config/initializers/forms.rb].each do |path|
+      before_change = fingerprint.current
+      write(path, "'p-4'")
+      expect(fingerprint.current).not_to eq(before_change), path
+    end
+  end
+
+  it "ignores those files without Tailwind CSS" do
+    before_change = fingerprint.current
+    write("app/models/badge.rb", "'p-4'")
+    expect(fingerprint.current).to eq(before_change)
+  end
+
   describe "#fresh?" do
     it "is false before any build" do
       expect(fingerprint).not_to be_fresh
