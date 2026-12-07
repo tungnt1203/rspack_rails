@@ -84,6 +84,19 @@ module RspackRails
       rspack_app.path("package.json").write("#{JSON.pretty_generate(package)}\n")
     end
 
+    # Rails' `bin/ci` runs config/ci.rb: check the rspack setup there, after bin/setup
+    # has installed the node modules. Does nothing in a file without that step.
+    def add_doctor_to_ci
+      ci = rspack_app.read("config/ci.rb")
+      setup = /^([ \t]*)step ["']Setup["'].*\n/
+      return if ci.nil? || ci.include?("rspack:doctor") || !ci.match?(setup)
+
+      say "Adding rspack:doctor to config/ci.rb"
+      rspack_app.path("config/ci.rb").write(ci.sub(setup) do |line|
+        "#{line}#{Regexp.last_match(1)}step \"Setup: Rspack\", \"bin/rails rspack:doctor\"\n"
+      end)
+    end
+
     # Dockerfile (Kamal), .devcontainer and bin/setup, when the app has them.
     def configure_containers(package_manager, port:)
       edit_container_file("Dockerfile", "install Node.js and node modules in the build stage") do |content|

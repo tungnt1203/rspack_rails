@@ -50,6 +50,27 @@ RSpec.describe RspackRails::Installer do
                                                               "scripts" => { "build" => "rspack build" })
   end
 
+  describe "#add_doctor_to_ci" do
+    let(:ci) { %(CI.run do\n  step "Setup", "bin/setup --skip-server"\n  step "Style: Ruby", "bin/rubocop"\nend\n) }
+
+    it "adds the doctor right after bin/setup, once" do
+      write("config/ci.rb", ci)
+      2.times { host.add_doctor_to_ci }
+      expect(@root.join("config/ci.rb").read).to eq(
+        ci.sub(%(--skip-server"\n), %(--skip-server"\n  step "Setup: Rspack", "bin/rails rspack:doctor"\n))
+      )
+    end
+
+    it "leaves a file without a Setup step as it is, and creates none" do
+      host.add_doctor_to_ci
+      expect(@root.join("config/ci.rb")).not_to exist
+
+      write("config/ci.rb", "CI.run do\nend\n")
+      host.add_doctor_to_ci
+      expect(@root.join("config/ci.rb").read).to eq("CI.run do\nend\n")
+    end
+  end
+
   describe "#ensure_not_importmap!" do
     def output
       host.shell.stdout.string
